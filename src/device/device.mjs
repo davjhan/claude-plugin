@@ -307,6 +307,7 @@ export class Device {
         if (this.revision === revision) {
           this.applied.set(index, signature);
           if (this.error === MISSING_KEYS) this.error = null;
+          this.lightingWorked(`claude.agent.${index + 1}`);
         }
       } catch (error) {
         if (this.revision !== revision) return;
@@ -317,13 +318,25 @@ export class Device {
           this.applied.set(index, signature);
           continue;
         }
-        this.error = error.message;
+        this.lightingFailed(`claude.agent.${index + 1}`, error.message);
         return;
       }
     }
   }
 
-  // Returns false when the lights should not be written further this time.
+  // A light write that failed for another reason than a missing key, such as Input timing out.
+  // Remembered with its key, so status drops it once that key's next write works.
+  lightingFailed(identifier, message) {
+    this.error = message;
+    this.lightingFailure = { identifier, message };
+  }
+
+  lightingWorked(identifier) {
+    if (this.lightingFailure?.identifier !== identifier) return;
+    if (this.error === this.lightingFailure.message) this.error = null;
+    this.lightingFailure = null;
+  }
+
   // Lights each listening key; returns false when the lights should not be written further this time.
   async renderVoice(input, deviceId, revision, listening) {
     for (const identifier of LISTENING_KEYS) {
@@ -346,11 +359,13 @@ export class Device {
       // The Claude-CLI layer, and Claude-Desktop layers added before 1.4.0, have neither key.
       // That is not the Agent Keys' MISSING_KEYS error, so status says nothing about it.
       if (error.code !== MISSING_KEYS_ERROR) {
-        this.error = error.message;
-        return false;
+        // Left unapplied so the next render tries again, and the Agent Keys are still lit now.
+        this.lightingFailed(identifier, error.message);
+        return this.revision === revision;
       }
       found = false;
     }
+    if (found && this.revision === revision) this.lightingWorked(identifier);
     if (identifier === VOICE_KEY) this.voiceKeyFound = found;
     if (this.revision === revision) this.applied.set(identifier, signature);
     return this.revision === revision;
