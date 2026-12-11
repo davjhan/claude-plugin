@@ -1,25 +1,30 @@
 // What happens when a Claude key on the device is pressed: an Agent Key brings its session forward,
-// the joystick moves to the next or previous session, and New Chat opens a session next to the
-// selected one. Other keys in the layer are plain keystrokes that Input sends itself.
+// the joystick moves to the next or previous session, New Chat opens a session next to the
+// selected one, and Microphone (Claude-Desktop layer) sends Cmd+D for dictation. Other keys in the
+// layer are plain keystrokes that Input sends itself.
 import { appOf } from "../sessions/apps.mjs";
 import { focusSession, newSession } from "../sessions/open-session.mjs";
+import { toggleDictation } from "../voice/dictation.mjs";
 
 const AGENT_KEY = /^claude\.agent\.([1-6])$/;
 const SESSION_KEY = /^claude\.session\.(next|previous)$/;
 const NEW_CHAT_KEY = "claude.new";
+const VOICE_KEY = "claude.voice";
 const MAX_QUEUED = 8;
 // Input reports a release and then a click for the same press; the click is ignored within this time.
 const CLICK_AFTER_RELEASE = 80;
 
 function isClaudeKey(identifier) {
-  return AGENT_KEY.test(identifier) || SESSION_KEY.test(identifier) || identifier === NEW_CHAT_KEY;
+  if (identifier === NEW_CHAT_KEY || identifier === VOICE_KEY) return true;
+  return AGENT_KEY.test(identifier) || SESSION_KEY.test(identifier);
 }
 
 // sessions: the Sessions list.  refresh(): redraws the lights.  report(message): the last action, for status.
 // onActivity(): keeps the helper from shutting down.  isStopped(): true once the helper is stopping.
-// focus and openNew bring a session forward and open a new one; tests replace them.
+// focus and openNew bring a session forward and open a new one, and dictate sends Cmd+D; tests replace them.
 export function createKeys({
-  sessions, refresh, report, onActivity, isStopped, focus = focusSession, openNew = newSession,
+  sessions, refresh, report, onActivity, isStopped,
+  focus = focusSession, openNew = newSession, dictate = toggleDictation,
 }) {
   const down = new Set();
   const releasedAt = new Map();
@@ -60,6 +65,8 @@ export function createKeys({
 
   // Runs one key and returns the message status shows for it.
   async function runKey(identifier) {
+    // The light follows the microphone itself (voice/listening.mjs), not this key.
+    if (identifier === VOICE_KEY) return dictate();
     if (identifier === NEW_CHAT_KEY) {
       const selected = sessions.items.get(sessions.selectedId) ?? sessions.slots()[0];
       await openNew(selected);

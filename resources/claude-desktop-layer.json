@@ -66,7 +66,7 @@
         ],
         [
           {
-            "keycode": "KA_7"
+            "keycode": "SA_21"
           },
           {
             "keycode": "KC_NONE"
@@ -203,28 +203,6 @@
           "actionType": 0
         }
       ]
-    },
-    {
-      "id": 7,
-      "name": "Dictation",
-      "color": null,
-      "keyInputs": [
-        {
-          "keycode": "KC_LGUI",
-          "delay": 0,
-          "actionType": 1
-        },
-        {
-          "keycode": "KC_D",
-          "delay": 0,
-          "actionType": 1
-        },
-        {
-          "keycode": "KC_LGUI",
-          "delay": 0,
-          "actionType": 0
-        }
-      ]
     }
   ],
   "actionGroups": [
@@ -235,8 +213,7 @@
       "actionIds": [
         4,
         5,
-        6,
-        7
+        6
       ]
     }
   ],
@@ -323,6 +300,15 @@
       "payload": {
         "id": "claude.new"
       }
+    },
+    {
+      "id": 21,
+      "name": "Dictation",
+      "color": null,
+      "type": "API",
+      "payload": {
+        "id": "claude.voice"
+      }
     }
   ],
   "smartActionGroups": [
@@ -339,7 +325,8 @@
         6,
         13,
         14,
-        20
+        20,
+        21
       ]
     }
   ]

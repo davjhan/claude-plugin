@@ -118,6 +118,11 @@ src/
 
   device/device.mjs         the Input connection: pairing, device choice, lights, layers, key presses
 
+  voice/
+    listening.mjs           macOS: whether Claude is recording from a microphone, for the Microphone key's light
+    probe.jxa.js            the osascript script that lists the processes recording from a microphone
+    dictation.mjs           the Claude-Desktop Microphone key: sends Cmd+D through System Events
+
   shared/
     locations.mjs           the data folder, its files, and the helper's default port
     private-files.mjs       reading and writing files only this user can read
@@ -154,6 +159,30 @@ resources/
    a `claude://code/continue` link for Claude Desktop, the terminal's own interface for kitty, WezTerm,
    Konsole and Ghostty on Linux, or the desktop's tool for any other Linux terminal's window. An app
    with nothing for this platform shows lights only.
+
+## The Microphone key's light
+
+Claude Code keeps its voice state (`idle`, `recording`, `processing`) to itself: no hook event or
+status line field carries it, and Claude Desktop shows nothing either. macOS does know which processes
+record from a microphone, so the helper asks it:
+
+1. `voice/listening.mjs` starts `osascript -l JavaScript voice/probe.jxa.js` once, when the helper starts.
+2. Every 0.5 s the script asks each microphone (a device with input streams) whether it is running
+   (`kAudioDevicePropertyDeviceIsRunningSomewhere`). Only when one is does it read CoreAudio's process
+   list (`kAudioHardwarePropertyProcessObjectList`) and each process's
+   `kAudioProcessPropertyIsRunningInput`, which keeps it under about 1% CPU. It prints the recording PIDs
+   each time that set changes, and exits once the helper is gone. A script that keeps failing before it
+   prints anything, as on macOS before 14.2, is started five more times and then left stopped.
+3. The helper looks the PIDs up with `ps`. Claude is listening when one of them runs from a `Claude.app`
+   or `claude.app` bundle (Claude Desktop records dictation in its main process and voice calls in its
+   audio service) or is the native `claude` CLI.
+4. A change redraws the lights; `device.render` writes the `claude.voice` key before the Agent Keys.
+
+Input lights only API Smart Actions, so the Claude-Desktop layer's Microphone key is the `claude.voice`
+Smart Action rather than a plain Cmd+D, and `voice/dictation.mjs` sends Cmd+D for it. The Claude-CLI
+layer keeps a plain Space: `/voice`'s hold mode works from the terminal's key repeat, which a helper
+can't reproduce, so that key has no light. A layer without `claude.voice` answers -32009, which the
+helper ignores for this key.
 
 ## Where state lives
 
@@ -221,5 +250,8 @@ Each of these is outside the plugin's control. If one changes, this is what happ
 | `claude://code/continue?session=…` opens a specific session. **Undocumented**: it backs the app's "Continue Last Claude Code Session" menu item | `sessions/drivers/claude-desktop.mjs` | Agent Keys stop switching Claude Desktop sessions. |
 | Claude Desktop keeps sessions in `~/Library/Application Support/Claude/claude-code-sessions/<account>/<org>/local_….json` with `isArchived` | `sessions/desktop-sessions.mjs` | Archived or deleted desktop sessions keep their keys until the helper restarts. |
 | Claude Desktop writes `isArchived` within 2 s of SessionEnd | `sessions/sessions.mjs` (`ARCHIVE_DELAY`) | No harm: the next check, 5 s later, sees it. |
-| Claude Desktop's keyboard shortcuts (Cmd+Enter, Cmd+Shift+I, Cmd+Shift+D, Cmd+D) | `resources/claude-desktop-layer.json` | Those keys on the Claude-Desktop layer stop working. |
+| Claude Desktop's keyboard shortcuts (Cmd+Enter, Cmd+Shift+I, Cmd+Shift+D) | `resources/claude-desktop-layer.json` | Those keys on the Claude-Desktop layer stop working. |
 | Input reports a release and then a click for one press | `helper/keys.mjs` | A key could act twice, or not at all. |
+| CoreAudio's process objects report `IsRunningInput` (macOS 14.2+), and JXA can call `AudioObjectGetPropertyData` through `ObjC.bindFunction` | `voice/probe.jxa.js` | The Microphone key stays dark; status shows why the microphone watch stopped. |
+| Claude Desktop records from processes inside `Claude.app`, and the CLI runs as `claude` or `…/claude/versions/<version>` | `voice/listening.mjs` (`isClaudeProcess`) | The Microphone key stays dark while that app records. A CLI started through `node` (an npm install) isn't recognised. |
+| Cmd+D toggles dictation in Claude Desktop, and System Events may send it (Accessibility) | `voice/dictation.mjs` | The Microphone key reports the error; the light still follows the microphone. |

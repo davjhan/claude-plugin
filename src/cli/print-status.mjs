@@ -40,6 +40,11 @@ export function printStatus(status) {
       if (slot) console.log(`  ${index + 1}  ${slot.name}  ${slot.state}  ${describePlace(slot)}`);
     });
   }
+  // Helpers from before 1.4.0 don't report the microphone.
+  if (typeof status.listening === "boolean") {
+    console.log(`Microphone: ${status.listening ? "Claude is listening" : "not listening"}`);
+  }
+  if (status.listeningError) console.log(status.listeningError);
   if (status.lastAction) console.log(status.lastAction);
   if (status.error) console.log(status.error);
   console.log(`Claude-CLI layer: ${describeLayer(status.layers.cli)}`);

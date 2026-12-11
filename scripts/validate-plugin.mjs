@@ -70,14 +70,16 @@ assert.deepEqual(rowKeycodes(cliLayer, 3), ["KC_SPC", "KC_NONE", "SA_20"]);
 assert.deepEqual(actionKeys(cliLayer, 5), [
   ["KC_SLSH", 2], ["KC_D", 2], ["KC_I", 2], ["KC_F", 2], ["KC_F", 2], ["KC_ENT", 2],
 ]);
-// Claude Desktop's shortcuts: Cmd+Enter approves, Cmd+Shift+I opens the model menu, Cmd+Shift+D
-// toggles the diff pane and Cmd+D toggles dictation.
+// Claude Desktop's shortcuts: Cmd+Enter approves, Cmd+Shift+I opens the model menu and Cmd+Shift+D
+// toggles the diff pane. The Microphone key is an API Smart Action, so the helper can light it while
+// Claude listens; the helper sends Cmd+D for it.
 assert.deepEqual(rowKeycodes(desktopLayer, 2), ["KA_5", "KA_6", "KC_ESC", "KA_4"]);
-assert.deepEqual(rowKeycodes(desktopLayer, 3), ["KA_7", "KC_NONE", "SA_20"]);
+assert.deepEqual(rowKeycodes(desktopLayer, 3), ["SA_21", "KC_NONE", "SA_20"]);
 assert.deepEqual(actionKeys(desktopLayer, 4), [["KC_LGUI", 1], ["KC_LSFT", 1], ["KC_I", 1], ["KC_LSFT", 0], ["KC_LGUI", 0]]);
 assert.deepEqual(actionKeys(desktopLayer, 5), [["KC_LGUI", 1], ["KC_LSFT", 1], ["KC_D", 1], ["KC_LSFT", 0], ["KC_LGUI", 0]]);
 assert.deepEqual(actionKeys(desktopLayer, 6), [["KC_LGUI", 1], ["KC_ENT", 1], ["KC_LGUI", 0]]);
-assert.deepEqual(actionKeys(desktopLayer, 7), [["KC_LGUI", 1], ["KC_D", 1], ["KC_LGUI", 0]]);
+assert.deepEqual(desktopLayer.smartActions.find(({ id }) => id === 21)?.payload, { id: "claude.voice" });
+assert.ok(desktopLayer.smartActionGroups[0].actionIds.includes(21));
 await access(new URL("worklouder", import.meta.url), constants.X_OK);
 await access(new URL("install-node", import.meta.url), constants.X_OK);
 const runtime = Object.fromEntries((await readFile(new URL("node-runtime", import.meta.url), "utf8"))

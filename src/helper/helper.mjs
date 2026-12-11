@@ -10,10 +10,12 @@
 //   setupServer   ./setup-server.mjs         the setup page and its API
 //   commands      ./commands.mjs             answers hooks and CLI commands
 //   maintenance   ./maintenance.mjs          clean-up every few seconds and idle shutdown
+//   listening     ../voice/listening.mjs     whether Claude is listening, for the Microphone key
 import { Device } from "../device/device.mjs";
 import { listen } from "../shared/helper-connection.mjs";
 import { addressFor, helperAddress, isValidPort } from "../shared/helper-port.mjs";
 import { Sessions } from "../sessions/sessions.mjs";
+import { createListening } from "../voice/listening.mjs";
 import { createCommands } from "./commands.mjs";
 import { createKeys } from "./keys.mjs";
 import { createLights } from "./lights.mjs";
@@ -44,7 +46,8 @@ export async function runHelper(port, source) {
 
   const sessions = new Sessions();
   // The device is created below; lights only call render once something changes.
-  const lights = createLights(() => device.render(sessions.slots(), sessions.selectedId));
+  const lights = createLights(() => device.render(sessions.slots(), sessions.selectedId, listening.listening));
+  const listening = createListening({ onChange: () => lights.refresh() });
   const keys = createKeys({
     sessions,
     refresh: lights.refresh,
@@ -77,6 +80,8 @@ export async function runHelper(port, source) {
     node: { version: process.version, path: process.execPath },
     error: device.error ?? null,
     lastAction,
+    listening: listening.listening,
+    listeningError: listening.error,
     slots: sessions.status(),
   });
 
@@ -109,6 +114,7 @@ export async function runHelper(port, source) {
     if (stopped) return;
     stopped = true;
     maintenance.stop();
+    listening.stop();
     lights.stop();
     server.close();
     await device.stop().catch(() => {});
@@ -117,4 +123,5 @@ export async function runHelper(port, source) {
   process.on("SIGTERM", () => void stop());
   process.on("SIGINT", () => void stop());
   device.connect();
+  listening.start();
 }

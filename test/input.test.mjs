@@ -17,6 +17,7 @@ test("InputKit pairing, per-key lighting, layer confirmation and reconnection", 
   const calls = [];
   const buttons = [];
   let peer;
+  let missingVoiceKey = false;
   const info = {
     deviceType: "codex_micro", devicePid: "8360", portPath: "mock", serialNumber: "micro-1",
     connectionType: 1, layoutType: "universal", isUsbConnection: true,
@@ -35,6 +36,10 @@ test("InputKit pairing, per-key lighting, layer confirmation and reconnection", 
     socket.on("message", (data) => {
       const call = JSON.parse(data);
       calls.push(call);
+      if (missingVoiceKey && call.method === "setKeyLighting" && call.params.identifier === "claude.voice") {
+        socket.send(JSON.stringify({ jsonrpc: "2.0", id: call.id, error: { code: -32009, message: "No matching keys" } }));
+        return;
+      }
       socket.send(JSON.stringify({ jsonrpc: "2.0", id: call.id, result: replies[call.method] }));
     });
   });
@@ -70,12 +75,32 @@ test("InputKit pairing, per-key lighting, layer confirmation and reconnection", 
   await device.render(slots, "session");
   await device.render(slots, "session");
   const lighting = calls.filter(({ method }) => method === "setKeyLighting");
-  assert.equal(lighting.length, 6);
+  assert.equal(lighting.length, 7);
+  // The Microphone key is dark while Claude isn't listening.
   assert.deepEqual(lighting[0].params, {
+    deviceId: 1, identifier: "claude.voice", isRegex: false,
+    color: 0, brightness: 0, effect: 1, speed: 0.35,
+  });
+  assert.deepEqual(lighting[1].params, {
     deviceId: 1, identifier: "claude.agent.1", isRegex: false,
     color: 0x2864ff, brightness: 0.8, effect: 6, speed: 0.35,
   });
-  assert.equal(lighting[5].params.brightness, 0);
+  assert.equal(lighting[6].params.brightness, 0);
+  // Listening lights only the Microphone key; the Agent Keys are already current.
+  await device.render(slots, "session", true);
+  const listening = calls.filter(({ method }) => method === "setKeyLighting").slice(7);
+  assert.deepEqual(listening.map(({ params }) => [params.identifier, params.color, params.brightness]), [
+    ["claude.voice", 0xff2020, 0.8],
+  ]);
+  // A layer without the Microphone Smart Action (Claude-CLI, or an older Claude-Desktop layer)
+  // is not reported as missing Agent Keys.
+  missingVoiceKey = true;
+  await device.render(slots, "session", false);
+  missingVoiceKey = false;
+  assert.equal(device.error, null);
+  assert.equal(calls.filter(({ method }) => method === "setKeyLighting").length, 9);
+  await device.render(slots, "session", false);
+  assert.equal(calls.filter(({ method }) => method === "setKeyLighting").length, 9);
   const target = device.layerTarget;
   const layer = JSON.parse(await readFile(new URL("../resources/claude-cli-layer.json", import.meta.url), "utf8"));
   await assert.rejects(device.addLayer({ ...target, profileIndex: 1 }, layer, "cli"), /profile changed/);
