@@ -63,6 +63,7 @@ Code sessions in the Claude desktop app light their Agent Keys like terminal ses
 | Model picker | Cmd+Shift+I opens the model menu. |
 | Review Changes | Cmd+Shift+D shows or hides the diff pane. |
 | Microphone | Cmd+D starts or stops dictation. The key lights red while Claude listens to the microphone. |
+| Sidebar | Cmd+B shows or hides the sidebar. It's on the bottom row's middle position, which the Claude-CLI layer leaves empty. |
 | Encoder | Up, Down and Enter, as in the CLI layer. Claude Desktop has no keyboard control for moving between the options of a permission prompt or question, so pick those with the mouse. |
 | Joystick up / down | Page Up and Page Down, as in the CLI layer. |
 | New Chat | Opens a new Code session in the selected session's project folder. Claude Desktop may ask you to confirm the folder. A session started without a project opens the new-session page without one. |

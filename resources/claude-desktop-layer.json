@@ -69,7 +69,7 @@
             "keycode": "SA_21"
           },
           {
-            "keycode": "KC_NONE"
+            "keycode": "KA_8"
           },
           {
             "keycode": "SA_20"
@@ -181,6 +181,28 @@
           "actionType": 0
         }
       ]
+    },
+    {
+      "id": 8,
+      "name": "Toggle Sidebar",
+      "color": null,
+      "keyInputs": [
+        {
+          "keycode": "KC_LGUI",
+          "delay": 0,
+          "actionType": 1
+        },
+        {
+          "keycode": "KC_B",
+          "delay": 0,
+          "actionType": 1
+        },
+        {
+          "keycode": "KC_LGUI",
+          "delay": 0,
+          "actionType": 0
+        }
+      ]
     }
   ],
   "actionGroups": [
@@ -190,7 +212,8 @@
       "color": "#D97757",
       "actionIds": [
         4,
-        5
+        5,
+        8
       ]
     }
   ],

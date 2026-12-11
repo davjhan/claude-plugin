@@ -74,8 +74,10 @@ assert.deepEqual(actionKeys(cliLayer, 5), [
 // Microphone and Approve / Send are API Smart Actions: the helper lights Microphone while Claude listens
 // and sends Cmd+D for it, and sends Cmd+Enter (a prompt is waiting) or Enter (send the message) for Approve.
 assert.deepEqual(rowKeycodes(desktopLayer, 2), ["KA_5", "SA_22", "KC_ESC", "KA_4"]);
-assert.deepEqual(rowKeycodes(desktopLayer, 3), ["SA_21", "KC_NONE", "SA_20"]);
+assert.deepEqual(rowKeycodes(desktopLayer, 3), ["SA_21", "KA_8", "SA_20"]);
 assert.deepEqual(actionKeys(desktopLayer, 4), [["KC_LGUI", 1], ["KC_LSFT", 1], ["KC_I", 1], ["KC_LSFT", 0], ["KC_LGUI", 0]]);
+// Cmd+B shows or hides the sidebar.
+assert.deepEqual(actionKeys(desktopLayer, 8), [["KC_LGUI", 1], ["KC_B", 1], ["KC_LGUI", 0]]);
 assert.deepEqual(actionKeys(desktopLayer, 5), [["KC_LGUI", 1], ["KC_LSFT", 1], ["KC_D", 1], ["KC_LSFT", 0], ["KC_LGUI", 0]]);
 assert.deepEqual(desktopLayer.smartActions.find(({ id }) => id === 21)?.payload, { id: "claude.voice" });
 assert.deepEqual(desktopLayer.smartActions.find(({ id }) => id === 22)?.payload, { id: "claude.approve" });
