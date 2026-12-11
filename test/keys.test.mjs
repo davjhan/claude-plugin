@@ -16,6 +16,7 @@ function setup() {
   const focused = [];
   const opened = [];
   const dictated = [];
+  const approvals = [];
   const reports = [];
   const keys = createKeys({
     sessions,
@@ -33,8 +34,12 @@ function setup() {
       dictated.push(sessions.selectedId);
       return "Sent Cmd+D for dictation.";
     },
+    approve: async (waiting) => {
+      approvals.push(waiting);
+      return waiting ? "approve" : "send";
+    },
   });
-  return { keys, sessions, focused, opened, dictated, reports, seen };
+  return { keys, sessions, focused, opened, dictated, approvals, reports, seen };
 }
 
 async function press(keys, identifier) {
@@ -99,4 +104,18 @@ test("a session a key brings forward is marked seen, and one that fails to come 
   // Key 5 is empty, so nothing comes forward.
   await press(keys, "claude.agent.5");
   assert.deepEqual(seen, ["s3", "s1"]);
+});
+
+test("Approve / Send approves only when the selected session waits on a prompt", async () => {
+  const { keys, sessions, approvals, focused, reports } = setup();
+  // Nothing selected: Enter sends the message box.
+  await press(keys, "claude.approve");
+  sessions.selectedId = "s1";
+  sessions.items.get("s1").state = "working";
+  await press(keys, "claude.approve");
+  sessions.items.get("s1").state = "waiting";
+  await press(keys, "claude.approve");
+  assert.deepEqual(approvals, [false, false, true]);
+  assert.equal(reports.at(-1), "approve");
+  assert.deepEqual(focused, []);
 });

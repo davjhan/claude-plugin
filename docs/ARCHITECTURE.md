@@ -91,7 +91,8 @@ src/
   helper/
     helper.mjs              builds the parts below and connects them; start and stop
     commands.mjs            answers hooks and commands (event, status, device, add-layer, setup-url)
-    keys.mjs                Agent Keys, joystick and New Chat
+    keys.mjs                Agent Keys, joystick, New Chat, and the Claude-Desktop Microphone and Approve / Send keys
+    keystrokes.mjs          the keystrokes those two keys send through System Events: Cmd+D, Cmd+Enter or Enter
     lights.mjs              redraws the Agent Key lights after a change
     setup-server.mjs        the setup page and its API
     maintenance.mjs         every 5 s: drop dead sessions, free archived desktop sessions, idle and port-change shutdown
@@ -121,7 +122,6 @@ src/
   voice/
     listening.mjs           macOS: whether Claude is recording from a microphone, for the Microphone key's light
     probe.jxa.js            the osascript script that lists the processes recording from a microphone
-    dictation.mjs           the Claude-Desktop Microphone key: sends Cmd+D through System Events
 
   shared/
     locations.mjs           the data folder, its files, and the helper's default port
@@ -179,7 +179,7 @@ record from a microphone, so the helper asks it:
 4. A change redraws the lights; `device.render` writes the `claude.voice` key before the Agent Keys.
 
 Input lights only API Smart Actions, so the Claude-Desktop layer's Microphone key is the `claude.voice`
-Smart Action rather than a plain Cmd+D, and `voice/dictation.mjs` sends Cmd+D for it. The Claude-CLI
+Smart Action rather than a plain Cmd+D, and `helper/keystrokes.mjs` sends Cmd+D for it. The Claude-CLI
 layer keeps a plain Space: `/voice`'s hold mode works from the terminal's key repeat, which a helper
 can't reproduce, so that key has no light. A layer without `claude.voice` answers -32009, which the
 helper ignores for this key.
@@ -250,8 +250,9 @@ Each of these is outside the plugin's control. If one changes, this is what happ
 | `claude://code/continue?session=…` opens a specific session. **Undocumented**: it backs the app's "Continue Last Claude Code Session" menu item | `sessions/drivers/claude-desktop.mjs` | Agent Keys stop switching Claude Desktop sessions. |
 | Claude Desktop keeps sessions in `~/Library/Application Support/Claude/claude-code-sessions/<account>/<org>/local_….json` with `isArchived` | `sessions/desktop-sessions.mjs` | Archived or deleted desktop sessions keep their keys until the helper restarts. |
 | Claude Desktop writes `isArchived` within 2 s of SessionEnd | `sessions/sessions.mjs` (`ARCHIVE_DELAY`) | No harm: the next check, 5 s later, sees it. |
-| Claude Desktop's keyboard shortcuts (Cmd+Enter, Cmd+Shift+I, Cmd+Shift+D) | `resources/claude-desktop-layer.json` | Those keys on the Claude-Desktop layer stop working. |
+| Claude Desktop's keyboard shortcuts (Cmd+Shift+I, Cmd+Shift+D) | `resources/claude-desktop-layer.json` | Those keys on the Claude-Desktop layer stop working. |
 | Input reports a release and then a click for one press | `helper/keys.mjs` | A key could act twice, or not at all. |
 | CoreAudio's process objects report `IsRunningInput` (macOS 14.2+), and JXA can call `AudioObjectGetPropertyData` through `ObjC.bindFunction` | `voice/probe.jxa.js` | The Microphone key stays dark; status shows why the microphone watch stopped. |
 | Claude Desktop records from processes inside `Claude.app`, and the CLI runs as `claude` or `…/claude/versions/<version>` | `voice/listening.mjs` (`isClaudeProcess`) | The Microphone key stays dark while that app records. A CLI started through `node` (an npm install) isn't recognised. |
-| Cmd+D toggles dictation in Claude Desktop, and System Events may send it (Accessibility) | `voice/dictation.mjs` | The Microphone key reports the error; the light still follows the microphone. |
+| Cmd+D toggles dictation in Claude Desktop, and System Events may send it (Accessibility) | `helper/keystrokes.mjs` | The Microphone key reports the error; the light still follows the microphone. |
+| Cmd+Enter approves a Claude Desktop permission prompt, plain Enter sends the message box and does nothing on a prompt, and the selected session is the one in front | `helper/keys.mjs`, `helper/keystrokes.mjs` | Approve / Send sends the other keystroke: Enter does nothing on a prompt, and Cmd+Enter in the message box does whatever Claude Desktop does with it. |

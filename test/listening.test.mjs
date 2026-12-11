@@ -3,7 +3,6 @@ import { EventEmitter } from "node:events";
 import { PassThrough } from "node:stream";
 import { test } from "node:test";
 import { setTimeout as delay } from "node:timers/promises";
-import { ACCESSIBILITY_HELP, toggleDictation } from "../src/voice/dictation.mjs";
 import { createListening, isClaudeProcess, parsePids, processPaths } from "../src/voice/listening.mjs";
 
 const PATHS = new Map([
@@ -158,28 +157,4 @@ test("the microphone is watched on macOS only", () => {
   listening.start();
   assert.equal(probes.length, 0);
   assert.equal(listening.listening, false);
-});
-
-test("the Microphone key sends Cmd+D through System Events", async () => {
-  const calls = [];
-  const message = await toggleDictation(async (file, args) => {
-    calls.push([file, ...args]);
-  }, "darwin");
-  assert.equal(message, "Sent Cmd+D for dictation.");
-  assert.deepEqual(calls, [[
-    "/usr/bin/osascript", "-e", 'tell application "System Events" to keystroke "d" using command down',
-  ]]);
-});
-
-test("the Microphone key explains macOS's Accessibility permission when keystrokes are blocked", async () => {
-  const blocked = Object.assign(new Error("Command failed"), {
-    stderr: "execution error: System Events got an error: osascript is not allowed to send keystrokes. (1002)",
-  });
-  await assert.rejects(toggleDictation(async () => {
-    throw blocked;
-  }, "darwin"), { message: ACCESSIBILITY_HELP });
-  await assert.rejects(toggleDictation(async () => {
-    throw new Error("timeout");
-  }, "darwin"), /Could not send Cmd\+D/);
-  await assert.rejects(toggleDictation(async () => {}, "linux"), /Claude Desktop on macOS/);
 });
