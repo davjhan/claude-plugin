@@ -2,6 +2,27 @@
 
 All notable changes to this plugin. Versions follow [Semantic Versioning](https://semver.org/).
 
+## [1.4.1] - 2026-12-11
+
+### Features
+
+- **linux:** download the Linux Node.js build, use the XDG data folder and open setup with xdg-open
+- **linux:** find sessions through /proc and raise their terminal window
+- **linux:** select tabs and open New Chat in kitty, WezTerm, Konsole and Ghostty
+- **linux:** select tmux panes and open New Chat in tmux
+- **sessions:** reach each app through a driver, and add kitty and WezTerm on macOS
+- **sessions:** select tmux panes on macOS and Linux
+- **desktop:** light the Microphone key while Claude listens
+- **keys:** clear a finished session's green once a key brings it forward
+- **desktop:** make Approve also send the message box
+- **desktop:** add a Sidebar key (Cmd+B)
+
+### Fixes
+
+- **linux:** mention Linux in metadata and lights-only messages
+- **sessions:** raise the window when a tab can't be selected, and clearer errors
+- **status:** say when the active layer has no lit Microphone key
+
 ## [1.4.0] - 2026-12-11
 
 ### Features
