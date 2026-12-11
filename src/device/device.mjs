@@ -46,6 +46,9 @@ export class Device {
   revision = 0;
   refreshRevision = 0;
   instance = randomUUID();
+  // Whether the active layer has the Microphone key (claude.voice): true, false, or null before the
+  // first try. Status uses it to explain a Microphone key that never lights.
+  voiceKeyFound = null;
   // Layer types whose first-run setup this helper has already opened.
   onboardingClaimed = new Set();
 
@@ -335,7 +338,11 @@ export class Device {
         this.error = error.message;
         return false;
       }
+      this.voiceKeyFound = false;
+      if (this.revision === revision) this.applied.set(VOICE_KEY, signature);
+      return this.revision === revision;
     }
+    this.voiceKeyFound = true;
     if (this.revision === revision) this.applied.set(VOICE_KEY, signature);
     return this.revision === revision;
   }

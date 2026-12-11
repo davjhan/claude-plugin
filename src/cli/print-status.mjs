@@ -45,6 +45,9 @@ export function printStatus(status) {
     console.log(`Microphone: ${status.listening ? "Claude is listening" : "not listening"}`);
   }
   if (status.listeningError) console.log(status.listeningError);
+  if (status.microphoneKey === false) {
+    console.log("The active layer has no lit Microphone key. Add the Claude-Desktop layer again in /worklouder:setup, select it on the device, and remove the old copy in Input.");
+  }
   if (status.lastAction) console.log(status.lastAction);
   if (status.error) console.log(status.error);
   console.log(`Claude-CLI layer: ${describeLayer(status.layers.cli)}`);

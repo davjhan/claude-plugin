@@ -94,10 +94,12 @@ test("InputKit pairing, per-key lighting, layer confirmation and reconnection", 
   ]);
   // A layer without the Microphone Smart Action (Claude-CLI, or an older Claude-Desktop layer)
   // is not reported as missing Agent Keys.
+  assert.equal(device.voiceKeyFound, true);
   missingVoiceKey = true;
   await device.render(slots, "session", false);
   missingVoiceKey = false;
   assert.equal(device.error, null);
+  assert.equal(device.voiceKeyFound, false);
   assert.equal(calls.filter(({ method }) => method === "setKeyLighting").length, 9);
   await device.render(slots, "session", false);
   assert.equal(calls.filter(({ method }) => method === "setKeyLighting").length, 9);

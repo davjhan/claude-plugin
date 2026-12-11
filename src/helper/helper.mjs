@@ -82,6 +82,7 @@ export async function runHelper(port, source) {
     lastAction,
     listening: listening.listening,
     listeningError: listening.error,
+    microphoneKey: device.voiceKeyFound,
     slots: sessions.status(),
   });
 
