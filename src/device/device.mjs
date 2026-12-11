@@ -6,8 +6,10 @@ import { settingsFile } from "../shared/locations.mjs";
 import { readPrivate, writePrivate } from "../shared/private-files.mjs";
 
 const COLORS = { idle: 0xffffff, working: 0x2864ff, waiting: 0xffb020, complete: 0x26cc62, error: 0xff3030 };
-// The Microphone key (Claude-Desktop layer): solid red while Claude listens, dark otherwise.
+// The Microphone and Approve / Send keys (Claude-Desktop layer): solid red while Claude listens,
+// dark otherwise.
 const VOICE_KEY = "claude.voice";
+const LISTENING_KEYS = [VOICE_KEY, "claude.approve"];
 const LISTENING_COLOR = 0xff2020;
 const SUPPORTED = new Set(["codex_micro", "creator_micro_v2", "creator_micro_v2_base", "creator_micro_v2_pro"]);
 // Input's error when the active layer has no claude.agent.* keys, so their lights can't be set.
@@ -291,7 +293,7 @@ export class Device {
     const deviceId = this.selected?.id;
     const revision = this.revision;
     if (this.state !== "connected" || !deviceId || this.writing) return;
-    // The Microphone key first, so it changes at once when dictation starts or stops.
+    // The listening keys first, so they change at once when dictation starts or stops.
     if (!await this.renderVoice(input, deviceId, revision, listening)) return;
     for (let index = 0; index < slots.length; index++) {
       if (this.revision !== revision || this.state !== "connected" || this.writing) return;
@@ -322,28 +324,35 @@ export class Device {
   }
 
   // Returns false when the lights should not be written further this time.
+  // Lights each listening key; returns false when the lights should not be written further this time.
   async renderVoice(input, deviceId, revision, listening) {
+    for (const identifier of LISTENING_KEYS) {
+      if (!await this.renderListeningKey(input, deviceId, revision, listening, identifier)) return false;
+    }
+    return true;
+  }
+
+  async renderListeningKey(input, deviceId, revision, listening, identifier) {
     const { color, brightness, effect } = voiceLight(listening);
     const signature = `${color}:${brightness}:${effect}`;
-    if (this.applied.get(VOICE_KEY) === signature) return true;
+    if (this.applied.get(identifier) === signature) return true;
+    let found = true;
     try {
       await input.setKeyLighting({
-        deviceId, identifier: VOICE_KEY, isRegex: false, color, brightness, effect, speed: 0.35,
+        deviceId, identifier, isRegex: false, color, brightness, effect, speed: 0.35,
       });
     } catch (error) {
       if (this.revision !== revision) return false;
-      // The Claude-CLI layer, and Claude-Desktop layers added before 1.4.0, have no claude.voice key.
+      // The Claude-CLI layer, and Claude-Desktop layers added before 1.4.0, have neither key.
       // That is not the Agent Keys' MISSING_KEYS error, so status says nothing about it.
       if (error.code !== MISSING_KEYS_ERROR) {
         this.error = error.message;
         return false;
       }
-      this.voiceKeyFound = false;
-      if (this.revision === revision) this.applied.set(VOICE_KEY, signature);
-      return this.revision === revision;
+      found = false;
     }
-    this.voiceKeyFound = true;
-    if (this.revision === revision) this.applied.set(VOICE_KEY, signature);
+    if (identifier === VOICE_KEY) this.voiceKeyFound = found;
+    if (this.revision === revision) this.applied.set(identifier, signature);
     return this.revision === revision;
   }
 

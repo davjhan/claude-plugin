@@ -176,7 +176,7 @@ record from a microphone, so the helper asks it:
 3. The helper looks the PIDs up with `ps`. Claude is listening when one of them runs from a `Claude.app`
    or `claude.app` bundle (Claude Desktop records dictation in its main process and voice calls in its
    audio service) or is the native `claude` CLI.
-4. A change redraws the lights; `device.render` writes the `claude.voice` key before the Agent Keys.
+4. A change redraws the lights; `device.render` writes the `claude.voice` and `claude.approve` keys before the Agent Keys.
 
 Input lights only API Smart Actions, so the Claude-Desktop layer's Microphone key is the `claude.voice`
 Smart Action rather than a plain Cmd+D, and `helper/keystrokes.mjs` sends Cmd+D for it. The Claude-CLI

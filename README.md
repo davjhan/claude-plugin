@@ -58,7 +58,7 @@ Code sessions in the Claude desktop app light their Agent Keys like terminal ses
 
 | Control | Claude-Desktop layer |
 | --- | --- |
-| Approve / Send | When the session in front waits on a permission prompt or a question, Cmd+Enter approves it. Otherwise Enter sends what you typed in the message box. |
+| Approve / Send | When the session in front waits on a permission prompt or a question, Cmd+Enter approves it. Otherwise Enter sends what you typed in the message box. Like Microphone, it lights red while Claude listens. |
 | Decline | Escape, as in the CLI layer. It declines a permission prompt and stops the turn. |
 | Model picker | Cmd+Shift+I opens the model menu. |
 | Review Changes | Cmd+Shift+D shows or hides the diff pane. |
@@ -68,7 +68,7 @@ Code sessions in the Claude desktop app light their Agent Keys like terminal ses
 | Joystick up / down | Page Up and Page Down, as in the CLI layer. |
 | New Chat | Opens a new Code session in the selected session's project folder. Claude Desktop may ask you to confirm the folder. A session started without a project opens the new-session page without one. |
 
-The Microphone key lights red whenever Claude is listening: dictating in Claude Desktop, on a Claude Desktop voice call, or recording `/voice` in the Claude Code CLI. The light follows macOS, which reports the apps recording from a microphone, so it goes off however the recording ends, including Escape or the app's own button. Another app using the microphone doesn't light it. To light it, Input needs the key to be a plugin key rather than a plain Cmd+D, so the plugin sends Cmd+D itself, to the app in front. The light needs macOS 14.2 or later.
+The Microphone and Approve / Send keys light red whenever Claude is listening: dictating in Claude Desktop, on a Claude Desktop voice call, or recording `/voice` in the Claude Code CLI. The light follows macOS, which reports the apps recording from a microphone, so it goes off however the recording ends, including Escape or the app's own button. Another app using the microphone doesn't light it. To light it, Input needs the key to be a plugin key rather than a plain Cmd+D, so the plugin sends Cmd+D itself, to the app in front. The light needs macOS 14.2 or later.
 
 Approve / Send is a plugin key too, so the plugin can choose its keystroke. Claude Desktop doesn't tell plugins which session is in front, so "the session in front" means the one you last picked from the Micro or last sent a prompt to. If another session is in front, a press there sends Enter, which does nothing on a permission prompt; pick it from the Micro first.
 
