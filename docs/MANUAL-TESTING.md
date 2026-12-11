@@ -21,7 +21,7 @@ Agent Key's session, state and app, the last key action, and which layers are ad
 | T2 | Pair if asked, then click **Install Claude Code CLI layer** and approve in Input | Input shows one authorization request at most. Status shows `Claude-CLI layer: added`. `/worklouder:setup` reopens the page. |
 | T3 | Select the Claude-CLI layer on the device | The session's key is white (idle). The other keys are off. |
 | T4 | Send a prompt that needs permission, such as "run `ls`" | The key goes blue, amber at the permission prompt, blue after approving, green when done. A question from Claude (AskUserQuestion) also turns it amber. |
-| T5 | Open a second session and press each Agent Key | The matching tab comes forward and its key pulses. |
+| T5 | Open a second session and press each Agent Key | The matching tab comes forward and its key pulses. A green key turns white when its session comes forward; amber and red keys keep their colour. |
 | T6 | Move the joystick left and right | It steps through the sessions and wraps around. |
 | T7 | Select a session and press New Chat | A tab opens in the same app and folder running `claude`, and takes the next free key. Terminal opens a window instead. |
 | T8 | Type `/exit` in a session | Its key goes dark at once and the other sessions move up. |

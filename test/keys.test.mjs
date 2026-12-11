@@ -11,7 +11,8 @@ function session(id, app = "terminal") {
 function setup() {
   const slots = [session("s1"), session("s2", null), session("s3"), null, null, null];
   const items = new Map(slots.filter(Boolean).map((item) => [item.id, item]));
-  const sessions = { slots: () => slots, items, selectedId: null };
+  const seen = [];
+  const sessions = { slots: () => slots, items, selectedId: null, markSeen: (id) => seen.push(id) };
   const focused = [];
   const opened = [];
   const dictated = [];
@@ -33,7 +34,7 @@ function setup() {
       return "Sent Cmd+D for dictation.";
     },
   });
-  return { keys, sessions, focused, opened, dictated, reports };
+  return { keys, sessions, focused, opened, dictated, reports, seen };
 }
 
 async function press(keys, identifier) {
@@ -88,4 +89,14 @@ test("the Microphone key sends dictation once per press without changing the sel
   assert.deepEqual(focused, []);
   assert.equal(sessions.selectedId, "s3");
   assert.equal(reports.at(-1), "Sent Cmd+D for dictation.");
+});
+
+test("a session a key brings forward is marked seen, and one that fails to come forward isn't", async () => {
+  const { keys, seen } = setup();
+  await press(keys, "claude.agent.3");
+  await press(keys, "claude.session.next");
+  assert.deepEqual(seen, ["s3", "s1"]);
+  // Key 5 is empty, so nothing comes forward.
+  await press(keys, "claude.agent.5");
+  assert.deepEqual(seen, ["s3", "s1"]);
 });

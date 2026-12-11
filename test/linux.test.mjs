@@ -119,7 +119,7 @@ test("status and key reports name window-only sessions", async () => {
   const reports = [];
   const slots = [{ id: "s1", app: "linuxWindowOnly", owner }, null, null, null, null, null];
   const keys = createKeys({
-    sessions: { slots: () => slots, items: new Map([["s1", slots[0]]]), selectedId: null },
+    sessions: { slots: () => slots, items: new Map([["s1", slots[0]]]), selectedId: null, markSeen: () => false },
     refresh: () => {}, report: (message) => reports.push(message), onActivity: () => {}, isStopped: () => false,
     focus: async () => {}, openNew: async () => {},
   });

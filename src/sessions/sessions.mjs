@@ -122,6 +122,15 @@ export class Sessions {
     }
   }
 
+  // A key brought the session forward, so its finished turn has been seen: green goes back to white.
+  // Returns true when the light changed. Only "complete" clears; amber and red still need attention.
+  markSeen(id) {
+    const session = this.items.get(id);
+    if (session?.state !== "complete") return false;
+    this.items.set(id, { ...session, state: "idle" });
+    return true;
+  }
+
   remove(id) {
     if (this.selectedId === id) this.selectedId = null;
     return this.items.delete(id);

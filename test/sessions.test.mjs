@@ -55,6 +55,28 @@ test("Agent Key slots remain stable across state changes and release on session 
   assert.equal(sessions.receive(event("SessionStart", "session-2", other, 600)), true);
 });
 
+test("a finished session a key brings forward turns from green to white until its next turn", () => {
+  const sessions = new Sessions();
+  sessions.receive(event("SessionStart"));
+  sessions.receive(event("UserPromptSubmit", "session-1", owner, 200));
+  // Only a finished turn clears: working, waiting and failed sessions keep their light.
+  assert.equal(sessions.markSeen("session-1"), false);
+  assert.equal(sessions.slots()[0].state, "working");
+  sessions.receive(event("Stop", "session-1", owner, 300));
+  assert.equal(sessions.markSeen("session-1"), true);
+  assert.equal(sessions.slots()[0].state, "idle");
+  assert.equal(sessions.markSeen("session-1"), false);
+  // The next turn lights it as usual.
+  sessions.receive(event("UserPromptSubmit", "session-1", owner, 400));
+  sessions.receive(event("Stop", "session-1", owner, 500));
+  assert.equal(sessions.slots()[0].state, "complete");
+  sessions.receive(event("UserPromptSubmit", "session-1", owner, 600));
+  sessions.receive(event("StopFailure", "session-1", owner, 700));
+  assert.equal(sessions.markSeen("session-1"), false);
+  assert.equal(sessions.slots()[0].state, "error");
+  assert.equal(sessions.markSeen("missing"), false);
+});
+
 test("navigation passes the exact verified TTY to AppleScript and refuses a reused PID", async () => {
   const update = event("SessionStart");
   let execution;

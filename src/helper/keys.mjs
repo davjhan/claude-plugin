@@ -76,6 +76,7 @@ export function createKeys({
     if (!session) throw new Error("No focusable Claude Code session is available.");
     await focus(session);
     sessions.selectedId = session.id;
+    sessions.markSeen(session.id);
     refresh();
     // focus has already refused a session without an app.
     return appOf(session).describeSelection(session);

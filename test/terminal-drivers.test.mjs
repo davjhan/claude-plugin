@@ -165,7 +165,7 @@ test("a key report names the Linux terminal the session was selected in", async 
   const reports = [];
   const slots = [{ id: "s1", app: "ghostty", owner }, null, null, null, null, null];
   const keys = createKeys({
-    sessions: { slots: () => slots, items: new Map([["s1", slots[0]]]), selectedId: null },
+    sessions: { slots: () => slots, items: new Map([["s1", slots[0]]]), selectedId: null, markSeen: () => false },
     refresh: () => {}, report: (message) => reports.push(message), onActivity: () => {}, isStopped: () => false,
     focus: async () => {}, openNew: async () => {},
   });
