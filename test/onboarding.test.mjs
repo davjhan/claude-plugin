@@ -124,6 +124,11 @@ test("first-run setup is local, authenticated, once per layer type and installs 
   });
   status = await (await desktopGet("status")).json();
   assert.equal(status.layerKind, "desktop");
+  // A page opened without saying which layer, as by hand, offers the Claude-Desktop layer.
+  const unnamed = new URL((await callHelper("setup-url", {})).url).hash.slice(1);
+  const unnamedStatus = await (await fetch(new URL("api/status", setupUrl), { headers: { Authorization: `Bearer ${unnamed}` } })).json();
+  assert.equal(unnamedStatus.layerKind, "desktop");
+  assert.equal(status.layerKind, "desktop");
   assert.equal(status.canAutoPair, false);
   response = await desktopPost("add-layer", { target: status.layerTarget });
   assert.equal(response.status, 200);

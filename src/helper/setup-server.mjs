@@ -47,8 +47,10 @@ export function createSetupServer({ device, status, layers, setupPage, onActivit
   // Creates a setup URL for the given layer type. First-run setup (automatic) opens once per layer
   // type; after that it returns { url: null }.
   function createUrl({ automatic, kind }) {
-    let layerKind = "cli";
-    if (kind === "desktop") layerKind = "desktop";
+    // The Claude-Desktop layer unless the caller says the CLI: a page opened without saying which,
+    // as by hand, offers the layer most users want.
+    let layerKind = "desktop";
+    if (kind === "cli") layerKind = "cli";
     if (automatic && !device.claimOnboarding(layerKind)) return { url: null };
     const token = randomBytes(32).toString("hex");
     tokens.set(token, layerKind);
