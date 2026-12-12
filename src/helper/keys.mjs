@@ -18,7 +18,7 @@ const APPROVE_KEY = "claude.approve";
 const SUBMIT_KEY = "claude.submit";
 const CANCEL_KEY = "claude.cancel";
 const MAX_QUEUED = 8;
-const RECENT_KEYS = 5;
+const RECENT_KEYS = 10;
 // Input reports a release and then a click for the same press; the click is ignored within this time.
 const CLICK_AFTER_RELEASE = 80;
 

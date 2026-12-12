@@ -218,7 +218,7 @@ test("with the message box unknown, Approve / Send approves only when the select
   assert.deepEqual(focused, []);
 });
 
-test("the last five keys are kept with what each did, for status", async () => {
+test("the last ten keys are kept with what each did, for status", async () => {
   const { keys } = setup();
   await press(keys, "claude.agent.3");
   await press(keys, "claude.agent.5");
@@ -226,7 +226,7 @@ test("the last five keys are kept with what each did, for status", async () => {
     ["claude.agent.3", "Selected ttys003 in Terminal."],
     ["claude.agent.5", "No focusable Claude Code session is available."],
   ]);
-  for (let index = 0; index < 5; index++) await press(keys, "claude.voice");
-  assert.equal(keys.recent.length, 5);
+  for (let index = 0; index < 10; index++) await press(keys, "claude.voice");
+  assert.equal(keys.recent.length, 10);
   assert.ok(keys.recent.every(({ identifier }) => identifier === "claude.voice"));
 });

@@ -1,8 +1,16 @@
 // Runs every few seconds while the helper is up: drops sessions whose process is gone, frees the keys
-// of archived Claude Desktop sessions, and stops the helper once nothing has used it for a while or
-// port.json names another port. The next hook or command starts a new helper.
+// of archived Claude Desktop sessions, and stops the helper once nothing has used it for a while and
+// Input is not connected, or port.json names another port. The next hook or command starts a new helper.
 const CHECK_EVERY = 5000;
-const IDLE_LIMIT = 90000;
+export const IDLE_LIMIT = 90000;
+
+// Whether the helper should stop: nothing has used it for IDLE_LIMIT, no session holds a key, nothing
+// is being written, and Input isn't connected. Input sends a key press only to a connected helper, so
+// a helper that stopped while Input was up left every key dead until the next hook event.
+export function isIdle({ sessions, busy, inputConnected, idleFor }) {
+  if (sessions || busy || inputConnected) return false;
+  return idleFor > IDLE_LIMIT;
+}
 
 // lastActivity(): when a hook, command, key or setup request last reached the helper.
 // portChanged(): resolves to true when port.json names a port other than this helper's.
@@ -28,9 +36,13 @@ export function startMaintenance({ sessions, device, lights, lastActivity, portC
     return device.writing || device.connecting || lights.busy;
   }
 
-  function isIdle() {
-    if (sessions.items.size || isBusy()) return false;
-    return Date.now() - lastActivity() > IDLE_LIMIT;
+  function idle() {
+    return isIdle({
+      sessions: sessions.items.size,
+      busy: isBusy(),
+      inputConnected: device.state === "connected",
+      idleFor: Date.now() - lastActivity(),
+    });
   }
 
   async function stopIfPortChanged() {
@@ -46,7 +58,7 @@ export function startMaintenance({ sessions, device, lights, lastActivity, portC
   const timer = setInterval(() => {
     if (sessions.prune()) lights.refresh();
     void releaseArchivedSessions();
-    if (isIdle()) void stop();
+    if (idle()) void stop();
     else void stopIfPortChanged();
   }, CHECK_EVERY);
 
