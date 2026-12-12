@@ -55,25 +55,26 @@ test("Agent Key slots remain stable across state changes and release on session 
   assert.equal(sessions.receive(event("SessionStart", "session-2", other, 600)), true);
 });
 
-test("a finished session a key brings forward turns from green to white until its next turn", () => {
+test("a session a key opens goes off until its next hook event", () => {
   const sessions = new Sessions();
   sessions.receive(event("SessionStart"));
   sessions.receive(event("UserPromptSubmit", "session-1", owner, 200));
-  // Only a finished turn clears: working, waiting and failed sessions keep their light.
-  assert.equal(sessions.markSeen("session-1"), false);
-  assert.equal(sessions.slots()[0].state, "working");
   sessions.receive(event("Stop", "session-1", owner, 300));
   assert.equal(sessions.markSeen("session-1"), true);
-  assert.equal(sessions.slots()[0].state, "idle");
-  assert.equal(sessions.markSeen("session-1"), false);
-  // The next turn lights it as usual.
-  sessions.receive(event("UserPromptSubmit", "session-1", owner, 400));
-  sessions.receive(event("Stop", "session-1", owner, 500));
+  assert.equal(sessions.slots()[0].seen, true);
+  // The state stays for status; only the key's light goes off.
   assert.equal(sessions.slots()[0].state, "complete");
-  sessions.receive(event("UserPromptSubmit", "session-1", owner, 600));
-  sessions.receive(event("StopFailure", "session-1", owner, 700));
   assert.equal(sessions.markSeen("session-1"), false);
-  assert.equal(sessions.slots()[0].state, "error");
+  // The next event lights it again, whatever its state.
+  sessions.receive(event("UserPromptSubmit", "session-1", owner, 400));
+  assert.equal(sessions.slots()[0].seen, undefined);
+  assert.equal(sessions.slots()[0].state, "working");
+  // Waiting and failed sessions go off too once opened.
+  sessions.receive(event("PermissionRequest", "session-1", owner, 500));
+  assert.equal(sessions.markSeen("session-1"), true);
+  sessions.receive(event("StopFailure", "session-1", owner, 600));
+  assert.equal(sessions.markSeen("session-1"), true);
+  assert.equal(sessions.status()[0].seen, true);
   assert.equal(sessions.markSeen("missing"), false);
 });
 
@@ -185,7 +186,7 @@ test("desktop sessions take a key on their first prompt and keep it while the ap
   assert.equal(sessions.slots()[0].state, "complete");
   assert.equal(sessions.slots()[0].stoppedAt, 400);
   assert.deepEqual(sessions.status()[0], {
-    name: "project · desktop-", state: "complete", tty: null, app: "desktop", stopped: true,
+    name: "project · desktop-", state: "complete", tty: null, app: "desktop", stopped: true, seen: false,
   });
 
   // The app resumes the session in a new process: the key and its state stay.

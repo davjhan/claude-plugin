@@ -40,7 +40,7 @@ These are the Claude-CLI layer's controls. The Claude-Desktop layer differs wher
 | Encoder rotate / press | Send Up or Down to move through questions, menus, and prompt history. Press to send Enter and accept the highlighted option. |
 | Joystick left / right | Switch to the previous or next focusable Claude Code session. |
 | Joystick up / down | Send Page Up or Page Down to scroll the conversation. |
-| Lights | White idle, blue working, amber waiting, green completed, red turn failure. A green key turns white once you bring its session forward with its Agent Key or the joystick, so green means "finished and not yet looked at". The last selected or prompted session pulses. Empty keys are off. |
+| Lights | White idle, blue working, amber waiting, green completed, red turn failure. A key goes off once you open its session with its Agent Key or the joystick, and lights again at the session's next change: a new turn, a permission prompt or question, or a finished or failed turn. So a lit key means something you haven't looked at yet. The last selected or prompted session pulses. Empty keys are off. |
 | Review Changes | Type `/diff` and press Enter to open Claude Code's interactive changes viewer. |
 | New Chat | Run `claude` from the selected session's project in the same terminal app. iTerm2, Ghostty, kitty and WezTerm open a new tab in the selected session's window; Terminal opens a new window. The new shell must be able to find `claude`. When the selected session is in Claude Desktop, New Chat opens a new Code session there instead. |
 | Approve / Send | Send a native Enter to the focused app. |

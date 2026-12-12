@@ -245,7 +245,7 @@ built on these, so check them again after a major app update.
   button. Enter, Up/Down, Option+P, typed `/diff` and Space do nothing, so the Claude-Desktop layer uses
   Cmd+Enter (approve), Cmd+Shift+I (model menu), Cmd+Shift+D (diff pane) and Cmd+D (dictation). There is no
   keyboard way to move between a prompt's options, so the encoder keeps Up/Down and Enter.
-- **Declining a permission prompt sends no hook event,** so the key stays amber until the next event.
+- **Declining a permission prompt sends no hook event,** so the key stays amber until the next event, unless a key opened the session, which turns it off.
 
 ## Assumptions that can break
 

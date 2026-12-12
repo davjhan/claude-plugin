@@ -32,8 +32,9 @@ function sameTarget(a, b) {
 }
 
 // The light for one Agent Key: the session state's colour, and a pulse for the selected session.
+// A session opened since its last hook event (seen) is off, like an empty key.
 function keyLight(slot, selectedId) {
-  if (!slot) return { color: 0, brightness: 0, effect: 1 };
+  if (!slot || slot.seen) return { color: 0, brightness: 0, effect: 1 };
   let effect = 1;
   if (slot.id === selectedId) effect = 6;
   return { color: COLORS[slot.state] ?? 0, brightness: 0.8, effect };

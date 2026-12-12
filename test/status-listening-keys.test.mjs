@@ -18,6 +18,11 @@ function statusLines(status) {
   return lines;
 }
 
+test("status says when a key is off because its session was opened", () => {
+  const lines = statusLines({ slots: [{ name: "proj · s1", state: "complete", seen: true, tty: "", app: "desktop" }] });
+  assert.ok(lines.some((line) => line.includes("proj · s1  complete, seen (key off)")));
+});
+
 // The installed Claude-Desktop layer has the Microphone key but no Approve / Send key.
 test("status doesn't ask to re-add the layer when only Approve / Send is missing", () => {
   const lines = statusLines({ microphoneKey: true, listeningKeys: { "claude.voice": true, "claude.approve": false } });

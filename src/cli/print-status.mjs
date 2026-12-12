@@ -9,6 +9,12 @@ function describePlace(slot) {
   return app.describePlace(slot);
 }
 
+// A session opened since its last hook event shows its state, but its key is off.
+function describeState(slot) {
+  if (slot.seen) return `${slot.state}, seen (key off)`;
+  return slot.state;
+}
+
 function describeLayer(added) {
   if (added) return "added";
   return "not confirmed";
@@ -38,7 +44,7 @@ export function printStatus(status) {
   if (status.slots.some(Boolean)) {
     console.log("Agent Keys");
     status.slots.forEach((slot, index) => {
-      if (slot) console.log(`  ${index + 1}  ${slot.name}  ${slot.state}  ${describePlace(slot)}`);
+      if (slot) console.log(`  ${index + 1}  ${slot.name}  ${describeState(slot)}  ${describePlace(slot)}`);
     });
   }
   // Helpers from before 1.4.0 don't report the microphone.

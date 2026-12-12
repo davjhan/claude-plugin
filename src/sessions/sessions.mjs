@@ -38,7 +38,9 @@ function mayChangeProcess(update, current) {
 }
 
 export class Sessions {
-  // Session id → { id, event, at, owner, cwd, app, desktopId?, state, stoppedAt? }, in arrival order.
+  // Session id → { id, event, at, owner, cwd, app, desktopId?, state, stoppedAt?, seen? }, in arrival order.
+  // seen: a key opened the session since its last hook event, so its key is off. Each event replaces the
+  // record, so the next one clears it.
   items = new Map();
   // Session id → when it ended.
   ended = new Map();
@@ -122,12 +124,13 @@ export class Sessions {
     }
   }
 
-  // A key brought the session forward, so its finished turn has been seen: green goes back to white.
-  // Returns true when the light changed. Only "complete" clears; amber and red still need attention.
+  // A key opened the session, so whatever its key showed has been seen: the key goes off until the
+  // session's next hook event, such as a new turn, a permission prompt or a finished turn.
+  // Returns true when the light changed.
   markSeen(id) {
     const session = this.items.get(id);
-    if (session?.state !== "complete") return false;
-    this.items.set(id, { ...session, state: "idle" });
+    if (!session || session.seen) return false;
+    this.items.set(id, { ...session, seen: true });
     return true;
   }
 
@@ -180,6 +183,7 @@ export class Sessions {
       tty: session.owner.tty,
       app: session.app,
       stopped: Boolean(session.stoppedAt),
+      seen: Boolean(session.seen),
     }));
   }
 }

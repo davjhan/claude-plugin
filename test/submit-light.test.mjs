@@ -14,6 +14,7 @@ test("the Submit key is green while the message box has text to send, and dark o
   process.env.WORKLOUDER_INPUT_PORT = String(server.address().port);
   const { Device } = await import("../src/device/device.mjs");
   const submit = [];
+  const agents = [];
   const replies = {
     requestAuthorization: { applicationId: "test-app", token: "test-token" },
     getDevices: [{ id: 1, deviceType: "creator_micro_v2_pro" }],
@@ -25,6 +26,9 @@ test("the Submit key is green while the message box has text to send, and dark o
       const call = JSON.parse(data);
       if (call.method === "setKeyLighting" && call.params.identifier === "claude.submit") {
         submit.push([call.params.color, call.params.brightness]);
+      }
+      if (call.method === "setKeyLighting" && call.params.identifier === "claude.agent.1") {
+        agents.push([call.params.color, call.params.brightness]);
       }
       socket.send(JSON.stringify({ jsonrpc: "2.0", id: call.id, result: replies[call.method] }));
     });
@@ -44,4 +48,10 @@ test("the Submit key is green while the message box has text to send, and dark o
   await device.render(slots, null, false, true);
   await device.render(slots, null, false, false);
   assert.deepEqual(submit, [[0, 0], [0x26cc62, 0.8], [0, 0]]);
+
+  // An Agent Key whose session was opened since its last event is off, like an empty key.
+  const finished = { id: "s1", state: "complete" };
+  await device.render([finished, null, null, null, null, null], null);
+  await device.render([{ ...finished, seen: true }, null, null, null, null, null], "s1");
+  assert.deepEqual(agents, [[0, 0], [0x26cc62, 0.8], [0, 0]]);
 });
