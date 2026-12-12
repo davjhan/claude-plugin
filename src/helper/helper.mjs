@@ -68,6 +68,8 @@ export async function runHelper(port, source) {
     },
     onActivity,
     isStopped,
+    // Unknown while the message box watch has failed, so Submit doesn't keep approving.
+    hasText: () => (composing.error ? null : composing.ready),
   });
   const device = new Device({
     onChange: () => {
@@ -94,6 +96,7 @@ export async function runHelper(port, source) {
     lastAction,
     listening: listening.listening,
     listeningError: listening.error,
+    lastRecording: listening.lastRecording,
     composeError: composing.error,
     microphoneKey: device.voiceKeyFound,
     listeningKeys: device.listeningKeysFound,

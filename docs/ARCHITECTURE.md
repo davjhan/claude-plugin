@@ -185,7 +185,9 @@ record from a microphone, so the helper asks it:
 Input lights only API Smart Actions, so the Claude-Desktop layer's Microphone key is the `claude.voice`
 Smart Action rather than a plain Cmd+D, and `helper/keystrokes.mjs` sends Cmd+D for it. It fills both
 positions of the Creator Micro V2 Pro's double-width key, so Input lights both of that key's lights.
-Submit is the `claude.submit` Smart Action, which the helper answers with Enter. The Claude-CLI layer
+Submit is the `claude.submit` Smart Action. The helper answers it with Cmd+Enter, which approves a
+prompt, when the selected session waits on one or the message box watch reads an empty box; otherwise
+with Enter, which sends what is typed. `claude.approve` from older layers does the same. The Claude-CLI layer
 keeps a plain Space for `/voice`: its hold mode works from the terminal's key repeat, which a helper
 can't reproduce, so that layer has no light. A layer without `claude.voice` answers -32009, which the
 helper ignores for this key.

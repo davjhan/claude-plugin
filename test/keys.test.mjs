@@ -8,7 +8,8 @@ function session(id, app = "terminal") {
 }
 
 // Three sessions on keys 1–3; the second shows lights only, so the joystick skips it.
-function setup() {
+// hasText says whether Claude Desktop's message box has text: true, false, or null when unknown.
+function setup({ hasText = null } = {}) {
   const slots = [session("s1"), session("s2", null), session("s3"), null, null, null];
   const items = new Map(slots.filter(Boolean).map((item) => [item.id, item]));
   const seen = [];
@@ -16,7 +17,6 @@ function setup() {
   const focused = [];
   const opened = [];
   const dictated = [];
-  const submitted = [];
   const approvals = [];
   const reports = [];
   const keys = createKeys({
@@ -35,16 +35,13 @@ function setup() {
       dictated.push(sessions.selectedId);
       return "Sent Cmd+D for dictation.";
     },
-    submit: async () => {
-      submitted.push(sessions.selectedId);
-      return "Sent Enter to send the message.";
-    },
+    hasText: () => hasText,
     approve: async (waiting) => {
       approvals.push(waiting);
       return waiting ? "approve" : "send";
     },
   });
-  return { keys, sessions, focused, opened, dictated, submitted, approvals, reports, seen };
+  return { keys, sessions, focused, opened, dictated, approvals, reports, seen };
 }
 
 async function press(keys, identifier) {
@@ -91,14 +88,28 @@ test("New Chat opens next to the selected session", async () => {
   assert.deepEqual(opened, ["s1", "s3"]);
 });
 
-test("the Submit key sends Enter once per press without changing the selection", async () => {
-  const { keys, sessions, focused, submitted, reports } = setup();
+test("Submit sends typed text once per press without changing the selection", async () => {
+  const { keys, sessions, focused, approvals, reports } = setup({ hasText: true });
   sessions.selectedId = "s3";
   await press(keys, "claude.submit");
-  assert.deepEqual(submitted, ["s3"]);
+  assert.deepEqual(approvals, [false]);
   assert.deepEqual(focused, []);
   assert.equal(sessions.selectedId, "s3");
-  assert.equal(reports.at(-1), "Sent Enter to send the message.");
+  assert.equal(reports.at(-1), "send");
+});
+
+test("Submit approves when the message box is empty, so a waiting prompt is answered", async () => {
+  const { keys, approvals } = setup({ hasText: false });
+  await press(keys, "claude.submit");
+  assert.deepEqual(approvals, [true]);
+});
+
+test("Submit approves when the selected session waits on a prompt, even with text typed", async () => {
+  const { keys, sessions, approvals } = setup({ hasText: true });
+  sessions.selectedId = "s1";
+  sessions.items.get("s1").state = "waiting";
+  await press(keys, "claude.submit");
+  assert.deepEqual(approvals, [true]);
 });
 
 test("the Microphone key sends dictation once per press without changing the selection", async () => {
@@ -121,7 +132,7 @@ test("a session a key brings forward is marked seen, and one that fails to come 
   assert.deepEqual(seen, ["s3", "s1"]);
 });
 
-test("Approve / Send approves only when the selected session waits on a prompt", async () => {
+test("with the message box unknown, Approve / Send approves only when the selected session waits", async () => {
   const { keys, sessions, approvals, focused, reports } = setup();
   // Nothing selected: Enter sends the message box.
   await press(keys, "claude.approve");

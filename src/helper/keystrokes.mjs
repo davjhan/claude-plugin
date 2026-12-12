@@ -3,9 +3,8 @@
 // Approve / Send) or choose their keystroke (Submit, Approve / Send). They go through System Events
 // to the app in front, as the plain keys did.
 //   Microphone      Cmd+D starts or stops dictation in a Claude Desktop Code session.
-//   Submit          Enter sends the message box.
-//   Approve / Send  Cmd+Enter approves a waiting permission prompt; otherwise Enter sends the
-//                   message box. Plain Enter does nothing on a permission prompt.
+//   Submit, and Approve / Send from older layers: Cmd+Enter approves a waiting prompt; otherwise
+//                   Enter sends the message box. Plain Enter does nothing on a permission prompt.
 import { execFile } from "node:child_process";
 import { promisify } from "node:util";
 
@@ -42,17 +41,12 @@ export async function toggleDictation(execute = run, platform = process.platform
   return "Sent Cmd+D for dictation.";
 }
 
-export async function submitMessage(execute = run, platform = process.platform) {
-  await send("Submit", "Enter", execute, platform);
-  return "Sent Enter to send the message.";
-}
-
 // waiting: whether the session in front is waiting on a permission prompt or a question.
 export async function approveOrSend(waiting, execute = run, platform = process.platform) {
   if (waiting) {
-    await send("Approve", "Cmd+Enter", execute, platform);
+    await send("Submit", "Cmd+Enter", execute, platform);
     return "Sent Cmd+Enter to approve.";
   }
-  await send("Approve", "Enter", execute, platform);
+  await send("Submit", "Enter", execute, platform);
   return "Sent Enter to send the message.";
 }

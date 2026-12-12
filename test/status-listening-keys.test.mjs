@@ -33,3 +33,10 @@ test("status still asks to re-add the layer when the lit Microphone key is missi
   const lines = statusLines({ microphoneKey: false, listeningKeys: { "claude.voice": false } });
   assert.ok(lines.some((line) => /lit Microphone key.*Add the Claude-Desktop layer again/.test(line)));
 });
+
+test("status shows the last processes that used the microphone", () => {
+  const lines = statusLines({
+    lastRecording: { at: "2026-12-12T00:41:02.000Z", processes: [{ name: "Claude Helper", counted: true }, { name: "zoom.us", counted: false }] },
+  });
+  assert.ok(lines.includes("Last microphone use: 00:41:02  Claude Helper (Claude), zoom.us (not Claude)"));
+});

@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { accessibilityHelp, approveOrSend, submitMessage, toggleDictation } from "../src/helper/keystrokes.mjs";
+import { accessibilityHelp, approveOrSend, toggleDictation } from "../src/helper/keystrokes.mjs";
 
 // Runs a key's function with a stand-in for osascript and returns the script it ran.
 async function scriptFor(press) {
@@ -19,13 +19,7 @@ test("the Microphone key sends Cmd+D through System Events", async () => {
   assert.equal(message, "Sent Cmd+D for dictation.");
 });
 
-test("the Submit key sends Enter through System Events", async () => {
-  const { script, message } = await scriptFor(submitMessage);
-  assert.equal(script, 'tell application "System Events" to key code 36');
-  assert.equal(message, "Sent Enter to send the message.");
-});
-
-test("Approve / Send approves a waiting prompt with Cmd+Enter and otherwise sends the message with Enter", async () => {
+test("Submit approves a waiting prompt with Cmd+Enter and otherwise sends the message with Enter", async () => {
   const approving = await scriptFor((execute, platform) => approveOrSend(true, execute, platform));
   assert.equal(approving.script, 'tell application "System Events" to key code 36 using command down');
   assert.equal(approving.message, "Sent Cmd+Enter to approve.");
@@ -42,7 +36,7 @@ test("a blocked keystroke explains macOS's Accessibility permission, naming the 
     throw blocked;
   };
   await assert.rejects(toggleDictation(refuse, "darwin"), { message: accessibilityHelp("Microphone", "Cmd+D") });
-  await assert.rejects(approveOrSend(false, refuse, "darwin"), { message: accessibilityHelp("Approve", "Enter") });
+  await assert.rejects(approveOrSend(false, refuse, "darwin"), { message: accessibilityHelp("Submit", "Enter") });
   assert.match(accessibilityHelp("Approve", "Enter"), /Accessibility.*press Approve again/);
   await assert.rejects(toggleDictation(async () => {
     throw new Error("timeout");

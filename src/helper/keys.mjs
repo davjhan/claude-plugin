@@ -1,11 +1,11 @@
 // What happens when a Claude key on the device is pressed: an Agent Key brings its session forward,
 // the joystick moves to the next or previous session, and New Chat opens a session next to the
-// selected one. On the Claude-Desktop layer, Microphone sends Cmd+D for dictation and Submit sends
-// Enter; Approve / Send, from older layers, approves a waiting prompt or sends the message box. Other keys in the layer are plain keystrokes
-// that Input sends itself.
+// selected one. On the Claude-Desktop layer, Microphone sends Cmd+D for dictation, and Submit (or
+// Approve / Send from older layers) approves a waiting prompt or sends the message box. Other keys in
+// the layer are plain keystrokes that Input sends itself.
 import { appOf } from "../sessions/apps.mjs";
 import { focusSession, newSession } from "../sessions/open-session.mjs";
-import { approveOrSend, submitMessage, toggleDictation } from "./keystrokes.mjs";
+import { approveOrSend, toggleDictation } from "./keystrokes.mjs";
 
 const AGENT_KEY = /^claude\.agent\.([1-6])$/;
 const SESSION_KEY = /^claude\.session\.(next|previous)$/;
@@ -25,12 +25,12 @@ function isClaudeKey(identifier) {
 
 // sessions: the Sessions list.  refresh(): redraws the lights.  report(message): the last action, for status.
 // onActivity(): keeps the helper from shutting down.  isStopped(): true once the helper is stopping.
-// focus and openNew bring a session forward and open a new one, dictate sends Cmd+D, submit sends
-// Enter and approve sends Cmd+Enter or Enter; tests replace them.
+// hasText(): whether Claude Desktop's message box has text to send: true, false, or null when unknown.
+// focus and openNew bring a session forward and open a new one, dictate sends Cmd+D, and approve
+// sends Cmd+Enter or Enter; tests replace them.
 export function createKeys({
-  sessions, refresh, report, onActivity, isStopped,
-  focus = focusSession, openNew = newSession, dictate = toggleDictation, submit = submitMessage,
-  approve = approveOrSend,
+  sessions, refresh, report, onActivity, isStopped, hasText = () => null,
+  focus = focusSession, openNew = newSession, dictate = toggleDictation, approve = approveOrSend,
 }) {
   const down = new Set();
   // The last few keys Input reported, with what each did, for status.
@@ -71,17 +71,21 @@ export function createKeys({
     return neighbourSession(identifier);
   }
 
+  // Whether Submit should approve (Cmd+Enter) rather than send (Enter). Claude Desktop doesn't say
+  // which session is in front, so the selected one stands in: the last one picked from the device or
+  // sent a prompt. If it waits on a prompt, Submit approves. Otherwise an empty message box means
+  // there is nothing to send, so Submit approves whatever prompt is showing; with text, or when the
+  // box can't be read, Enter sends it. Plain Enter does nothing on a permission prompt.
+  function shouldApprove() {
+    if (sessions.items.get(sessions.selectedId)?.state === "waiting") return true;
+    return hasText() === false;
+  }
+
   // Runs one key and returns the message status shows for it.
   async function runKey(identifier) {
     // The light follows the microphone itself (voice/listening.mjs), not this key.
     if (identifier === VOICE_KEY) return dictate();
-    if (identifier === SUBMIT_KEY) return submit();
-    // Claude Desktop doesn't say which session is in front, so the selected one stands in: the last
-    // one picked from the device or sent a prompt. If it waits on a prompt, Cmd+Enter approves it;
-    // otherwise Enter sends whatever is typed.
-    if (identifier === APPROVE_KEY) {
-      return approve(sessions.items.get(sessions.selectedId)?.state === "waiting");
-    }
+    if (identifier === SUBMIT_KEY || identifier === APPROVE_KEY) return approve(shouldApprove());
     if (identifier === NEW_CHAT_KEY) {
       const selected = sessions.items.get(sessions.selectedId) ?? sessions.slots()[0];
       await openNew(selected);

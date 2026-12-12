@@ -158,3 +158,22 @@ test("the microphone is watched on macOS only", () => {
   assert.equal(probes.length, 0);
   assert.equal(listening.listening, false);
 });
+
+test("the last processes that used the microphone are kept, with whether each counted as Claude", async () => {
+  const { listening, probes } = setup();
+  listening.start();
+  assert.equal(listening.lastRecording, null);
+  probes[0].write("500 71405");
+  await delay(5);
+  const { at, processes } = listening.lastRecording;
+  assert.equal(typeof at, "string");
+  assert.deepEqual(processes, [
+    { name: "zoom.us", counted: false },
+    { name: "Claude Helper", counted: true },
+  ]);
+  // Nobody recording leaves the last use in place.
+  probes[0].write("");
+  await delay(5);
+  assert.equal(listening.lastRecording.processes.length, 2);
+  listening.stop();
+});

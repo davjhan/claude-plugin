@@ -20,6 +20,12 @@ function describeLayer(added) {
   return "not confirmed";
 }
 
+// "00:41:02  Claude Helper (Claude), zoom.us (not Claude)"
+function describeRecording({ at, processes }) {
+  const names = processes.map(({ name, counted }) => `${name} (${counted ? "Claude" : "not Claude"})`);
+  return `${at.slice(11, 19)}  ${names.join(", ")}`;
+}
+
 // The helper's port and where it comes from. Also used by `scripts/worklouder port`.
 export function describePort(port, source) {
   if (source === "port.json") return `${port} (set in port.json)`;
@@ -51,6 +57,7 @@ export function printStatus(status) {
   if (typeof status.listening === "boolean") {
     console.log(`Microphone: ${status.listening ? "Claude is listening" : "not listening"}`);
   }
+  if (status.lastRecording) console.log(`Last microphone use: ${describeRecording(status.lastRecording)}`);
   if (status.listeningError) console.log(status.listeningError);
   if (status.composeError) console.log(status.composeError);
   if (status.microphoneKey === false) {

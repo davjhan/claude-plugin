@@ -64,6 +64,10 @@ export function createListening({
   restartDelays = RESTART_DELAYS,
 }) {
   let listening = false;
+  // The last time any process used a microphone: when, and each process's name and whether it
+  // counted as Claude. Status shows it, to tell a press that never started recording from one that
+  // recorded in a process this file doesn't count.
+  let lastRecording = null;
   let error = null;
   let child = null;
   let stopped = false;
@@ -83,6 +87,10 @@ export function createListening({
     const pids = parsePids(text);
     const paths = await lookupPaths(pids);
     if (current !== line || stopped) return;
+    if (paths.size) {
+      const processes = [...paths.values()].map((path) => ({ name: basename(path), counted: isClaudeProcess(path) }));
+      lastRecording = { at: new Date().toISOString(), processes };
+    }
     set([...paths.values()].some(isClaudeProcess));
   }
 
@@ -146,6 +154,9 @@ export function createListening({
     },
     get listening() {
       return listening;
+    },
+    get lastRecording() {
+      return lastRecording;
     },
     get error() {
       return error;
