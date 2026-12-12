@@ -2,6 +2,45 @@
 
 All notable changes to this plugin. Versions follow [Semantic Versioning](https://semver.org/).
 
+## [1.4.8] - 2026-12-12
+
+### Features
+
+- **linux:** download the Linux Node.js build, use the XDG data folder and open setup with xdg-open
+- **linux:** find sessions through /proc and raise their terminal window
+- **linux:** select tabs and open New Chat in kitty, WezTerm, Konsole and Ghostty
+- **linux:** select tmux panes and open New Chat in tmux
+- **sessions:** reach each app through a driver, and add kitty and WezTerm on macOS
+- **sessions:** select tmux panes on macOS and Linux
+- **desktop:** light the Microphone key while Claude listens
+- **keys:** clear a finished session's green once a key brings it forward
+- **desktop:** make Approve also send the message box
+- **desktop:** add a Sidebar key (Cmd+B)
+- **desktop:** light Approve / Send red while Claude listens
+- **desktop:** install the maintainer's own Claude-Desktop layout
+- **desktop:** light the Submit key while Claude listens, not Microphone
+- **desktop:** light both halves of the Microphone key while Claude listens
+- **desktop:** light Submit green while the message box has text to send
+- **keys:** turn an Agent Key off once its session is opened
+- **desktop:** Submit approves a prompt or sends the message, and status shows the last mic use
+- **desktop:** the Microphone key mutes and unmutes a Claude Desktop call
+- **desktop:** a Cancel / Clear key, and Send / Approve in place of Approve
+
+### Fixes
+
+- **linux:** mention Linux in metadata and lights-only messages
+- **sessions:** raise the window when a tab can't be selected, and clearer errors
+- **status:** say when the active layer has no lit Microphone key
+- **lights:** clear a light error once that key works, and keep lighting Agent Keys
+- **lights:** clear a key's light error when Input answers "missing key" for it
+- **status:** show the active layer and the last keys the plugin received
+- **status:** don't ask to re-add the layer when only Approve / Send is missing
+- **helper:** stay running while Input is connected, so key presses always reach it
+
+### Performance
+
+- **desktop:** find the call's Mute button with Chromium's accessibility search
+
 ## [1.4.7] - 2026-12-12
 
 ### Features
