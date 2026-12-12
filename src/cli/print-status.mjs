@@ -48,9 +48,9 @@ export function printStatus(status) {
   if (status.listeningError) console.log(status.listeningError);
   if (status.microphoneKey === false) {
     console.log("No layer in this profile has the lit Microphone key. Add the Claude-Desktop layer again in /worklouder:setup, select it on the device, and remove the old copy in Input.");
-  } else if (status.listeningKeys?.["claude.approve"] === false) {
-    console.log("No layer in this profile has Approve / Send. Add the Claude-Desktop layer again in /worklouder:setup, select it on the device, and remove the old copy in Input.");
   }
+  // The Claude-Desktop layer setup installs has no Approve / Send key (claude.approve), so its absence
+  // is not reported: adding the layer again could never fix it.
   if (status.recentKeys?.length) {
     console.log("Recent keys");
     for (const { identifier, result, at } of status.recentKeys) console.log(`  ${at.slice(11, 19)}  ${identifier}  ${result}`);

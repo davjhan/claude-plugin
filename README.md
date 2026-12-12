@@ -68,7 +68,7 @@ Code sessions in the Claude desktop app light their Agent Keys like terminal ses
 | Encoder | Turning one way goes to the previous session, turning the other way sends Down, and pressing sends Enter. |
 | Joystick | Page Up, Page Down, Previous Session and Next Session. |
 
-The layer is the layout from the maintainer's own Creator Micro V2 Pro.
+The layer is laid out for a Creator Micro V2 Pro.
 
 The Microphone key lights red whenever Claude is listening: dictating in Claude Desktop, on a Claude Desktop voice call, or recording `/voice` in the Claude Code CLI. The light follows macOS, which reports the apps recording from a microphone, so it goes off however the recording ends, including Escape or the app's own button. Another app using the microphone doesn't light it. To light it, Input needs the key to be a plugin key rather than a plain Cmd+D, so the plugin sends Cmd+D itself, to the app in front. The light needs macOS 14.2 or later.
 

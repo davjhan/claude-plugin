@@ -71,7 +71,7 @@ assert.deepEqual(rowKeycodes(cliLayer, 3), ["KC_SPC", "KC_NONE", "SA_20"]);
 assert.deepEqual(actionKeys(cliLayer, 5), [
   ["KC_SLSH", 2], ["KC_D", 2], ["KC_I", 2], ["KC_F", 2], ["KC_F", 2], ["KC_ENT", 2],
 ]);
-// The Claude-Desktop layer is the layout from the maintainer's Creator Micro V2 Pro. Its bottom-left
+// The Claude-Desktop layer is laid out for a Creator Micro V2 Pro. Its bottom-left
 // key is a double-width key on that device, so the position beside it stays KC_NONE.
 // Archive is Ctrl+Option+A, Approve is Cmd+Enter, /ship types the ship skill, and Submit is Enter.
 // Microphone (Voice Mode) is an API Smart Action: the helper lights it while Claude listens and sends Cmd+D.
