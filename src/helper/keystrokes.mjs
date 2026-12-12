@@ -1,9 +1,9 @@
 // Keystrokes the helper sends for Claude-Desktop layer keys that Input only reports. These keys are
-// API Smart Actions instead of plain keystrokes because the helper needs to light them (Submit,
-// Approve / Send) or older layers made them plugin keys (Microphone). They go through System Events
+// API Smart Actions instead of plain keystrokes because the helper needs to light them (Microphone,
+// Approve / Send) or choose their keystroke (Submit, Approve / Send). They go through System Events
 // to the app in front, as the plain keys did.
 //   Microphone      Cmd+D starts or stops dictation in a Claude Desktop Code session.
-//   Submit          Enter sends the message box. It lights red while Claude listens.
+//   Submit          Enter sends the message box.
 //   Approve / Send  Cmd+Enter approves a waiting permission prompt; otherwise Enter sends the
 //                   message box. Plain Enter does nothing on a permission prompt.
 import { execFile } from "node:child_process";

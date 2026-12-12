@@ -71,14 +71,14 @@ assert.deepEqual(rowKeycodes(cliLayer, 3), ["KC_SPC", "KC_NONE", "SA_20"]);
 assert.deepEqual(actionKeys(cliLayer, 5), [
   ["KC_SLSH", 2], ["KC_D", 2], ["KC_I", 2], ["KC_F", 2], ["KC_F", 2], ["KC_ENT", 2],
 ]);
-// The Claude-Desktop layer is laid out for a Creator Micro V2 Pro. Its bottom-left
-// key is a double-width key on that device, so the position beside it stays KC_NONE.
+// The Claude-Desktop layer is laid out for a Creator Micro V2 Pro. Its bottom-left key is double
+// width on that device, so Microphone fills both positions and Input lights both of its lights.
 // Archive is Ctrl+Option+A, Approve is Cmd+Enter and /ship types the ship skill.
 // Microphone (Voice Mode) and Submit are API Smart Actions: the helper sends Cmd+D and Enter for them,
-// and lights Submit while Claude listens.
+// and lights Microphone while Claude listens.
 assert.deepEqual(desktopLayer.layer.layout.encoders[0].map(({ keycode }) => keycode), ["SA_13", "KC_DOWN", "KC_ENT"]);
 assert.deepEqual(rowKeycodes(desktopLayer, 2), ["KA_1", "SA_23", "SA_20", "KA_2"]);
-assert.deepEqual(rowKeycodes(desktopLayer, 3), ["SA_21", "KC_NONE", "SA_24"]);
+assert.deepEqual(rowKeycodes(desktopLayer, 3), ["SA_21", "SA_21", "SA_24"]);
 assert.deepEqual(actionKeys(desktopLayer, 1), [["KC_LCTL", 1], ["KC_LALT", 1], ["KC_A", 2], ["KC_LCTL", 0], ["KC_LALT", 0]]);
 assert.deepEqual(actionKeys(desktopLayer, 2), [["KC_LGUI", 1], ["KC_ENT", 1], ["KC_LGUI", 0]]);
 assert.deepEqual(desktopLayer.smartActions.find(({ id }) => id === 21)?.payload, { id: "claude.voice" });

@@ -73,8 +73,8 @@ export function createKeys({
 
   // Runs one key and returns the message status shows for it.
   async function runKey(identifier) {
+    // The light follows the microphone itself (voice/listening.mjs), not this key.
     if (identifier === VOICE_KEY) return dictate();
-    // Submit's light follows the microphone (voice/listening.mjs), not this key.
     if (identifier === SUBMIT_KEY) return submit();
     // Claude Desktop doesn't say which session is in front, so the selected one stands in: the last
     // one picked from the device or sent a prompt. If it waits on a prompt, Cmd+Enter approves it;

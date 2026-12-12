@@ -120,7 +120,7 @@ src/
   device/device.mjs         the Input connection: pairing, device choice, lights, layers, key presses
 
   voice/
-    listening.mjs           macOS: whether Claude is recording from a microphone, for the Submit key's light
+    listening.mjs           macOS: whether Claude is recording from a microphone, for the Microphone key's light
     probe.jxa.js            the osascript script that lists the processes recording from a microphone
 
   shared/
@@ -160,7 +160,7 @@ resources/
    Konsole and Ghostty on Linux, or the desktop's tool for any other Linux terminal's window. An app
    with nothing for this platform shows lights only.
 
-## The listening light (Submit key)
+## The Microphone key's light
 
 Claude Code keeps its voice state (`idle`, `recording`, `processing`) to itself: no hook event or
 status line field carries it, and Claude Desktop shows nothing either. macOS does know which processes
@@ -176,13 +176,14 @@ record from a microphone, so the helper asks it:
 3. The helper looks the PIDs up with `ps`. Claude is listening when one of them runs from a `Claude.app`
    or `claude.app` bundle (Claude Desktop records dictation in its main process and voice calls in its
    audio service) or is the native `claude` CLI.
-4. A change redraws the lights; `device.render` writes the `claude.submit` and `claude.approve` keys before the Agent Keys.
+4. A change redraws the lights; `device.render` writes the `claude.voice` and `claude.approve` keys before the Agent Keys.
 
-Input lights only API Smart Actions, so the Claude-Desktop layer's Submit key is the `claude.submit`
-Smart Action rather than a plain Enter, and `helper/keystrokes.mjs` sends Enter for it. Its Microphone
-key is the `claude.voice` Smart Action, which the helper answers with Cmd+D. The Claude-CLI layer
+Input lights only API Smart Actions, so the Claude-Desktop layer's Microphone key is the `claude.voice`
+Smart Action rather than a plain Cmd+D, and `helper/keystrokes.mjs` sends Cmd+D for it. It fills both
+positions of the Creator Micro V2 Pro's double-width key, so Input lights both of that key's lights.
+Submit is the `claude.submit` Smart Action, which the helper answers with Enter. The Claude-CLI layer
 keeps a plain Space for `/voice`: its hold mode works from the terminal's key repeat, which a helper
-can't reproduce, so that layer has no light. A layer without `claude.submit` answers -32009, which the
+can't reproduce, so that layer has no light. A layer without `claude.voice` answers -32009, which the
 helper ignores for this key.
 
 ## Where state lives
@@ -253,7 +254,7 @@ Each of these is outside the plugin's control. If one changes, this is what happ
 | Claude Desktop writes `isArchived` within 2 s of SessionEnd | `sessions/sessions.mjs` (`ARCHIVE_DELAY`) | No harm: the next check, 5 s later, sees it. |
 | Claude Desktop's keyboard shortcuts (Cmd+Shift+I, Cmd+Shift+D) | `resources/claude-desktop-layer.json` | Those keys on the Claude-Desktop layer stop working. |
 | Input reports a release and then a click for one press | `helper/keys.mjs` | A key could act twice, or not at all. |
-| CoreAudio's process objects report `IsRunningInput` (macOS 14.2+), and JXA can call `AudioObjectGetPropertyData` through `ObjC.bindFunction` | `voice/probe.jxa.js` | The Submit key stays dark; status shows why the microphone watch stopped. |
-| Claude Desktop records from processes inside `Claude.app`, and the CLI runs as `claude` or `…/claude/versions/<version>` | `voice/listening.mjs` (`isClaudeProcess`) | The Submit key stays dark while that app records. A CLI started through `node` (an npm install) isn't recognised. |
+| CoreAudio's process objects report `IsRunningInput` (macOS 14.2+), and JXA can call `AudioObjectGetPropertyData` through `ObjC.bindFunction` | `voice/probe.jxa.js` | The Microphone key stays dark; status shows why the microphone watch stopped. |
+| Claude Desktop records from processes inside `Claude.app`, and the CLI runs as `claude` or `…/claude/versions/<version>` | `voice/listening.mjs` (`isClaudeProcess`) | The Microphone key stays dark while that app records. A CLI started through `node` (an npm install) isn't recognised. |
 | Cmd+D toggles dictation in Claude Desktop, and System Events may send it (Accessibility) | `helper/keystrokes.mjs` | The Microphone key reports the error; the light still follows the microphone. |
 | Cmd+Enter approves a Claude Desktop permission prompt, plain Enter sends the message box and does nothing on a prompt, and the selected session is the one in front | `helper/keys.mjs`, `helper/keystrokes.mjs` | Approve / Send sends the other keystroke: Enter does nothing on a prompt, and Cmd+Enter in the message box does whatever Claude Desktop does with it. |

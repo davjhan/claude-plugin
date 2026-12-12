@@ -10,7 +10,7 @@
 //   setupServer   ./setup-server.mjs         the setup page and its API
 //   commands      ./commands.mjs             answers hooks and CLI commands
 //   maintenance   ./maintenance.mjs          clean-up every few seconds and idle shutdown
-//   listening     ../voice/listening.mjs     whether Claude is listening, for the Submit key's light
+//   listening     ../voice/listening.mjs     whether Claude is listening, for the Microphone key's light
 import { Device } from "../device/device.mjs";
 import { listen } from "../shared/helper-connection.mjs";
 import { addressFor, helperAddress, isValidPort } from "../shared/helper-port.mjs";
@@ -91,7 +91,7 @@ export async function runHelper(port, source) {
     lastAction,
     listening: listening.listening,
     listeningError: listening.error,
-    submitKey: device.submitKeyFound,
+    microphoneKey: device.voiceKeyFound,
     listeningKeys: device.listeningKeysFound,
     activeLayer: device.activeLayer,
     recentKeys: keys.recent,

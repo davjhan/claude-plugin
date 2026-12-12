@@ -18,13 +18,13 @@ function statusLines(status) {
   return lines;
 }
 
-// The installed Claude-Desktop layer has the Submit key but no Approve / Send key.
+// The installed Claude-Desktop layer has the Microphone key but no Approve / Send key.
 test("status doesn't ask to re-add the layer when only Approve / Send is missing", () => {
-  const lines = statusLines({ submitKey: true, listeningKeys: { "claude.submit": true, "claude.approve": false } });
+  const lines = statusLines({ microphoneKey: true, listeningKeys: { "claude.voice": true, "claude.approve": false } });
   assert.ok(!lines.some((line) => /Add the Claude-Desktop layer again/.test(line)));
 });
 
-test("status still asks to re-add the layer when the lit Submit key is missing", () => {
-  const lines = statusLines({ submitKey: false, listeningKeys: { "claude.submit": false } });
-  assert.ok(lines.some((line) => /lit Submit key.*Add the Claude-Desktop layer again/.test(line)));
+test("status still asks to re-add the layer when the lit Microphone key is missing", () => {
+  const lines = statusLines({ microphoneKey: false, listeningKeys: { "claude.voice": false } });
+  assert.ok(lines.some((line) => /lit Microphone key.*Add the Claude-Desktop layer again/.test(line)));
 });
