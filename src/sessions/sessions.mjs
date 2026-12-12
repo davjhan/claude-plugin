@@ -20,8 +20,18 @@ const MAX_SAVED = 24;
 function isSavedSession(session) {
   if (!session || typeof session !== "object") return false;
   if (typeof session.id !== "string" || !SESSION_ID.test(session.id)) return false;
-  if (!Number.isSafeInteger(session.owner?.pid) || session.owner.pid < 2) return false;
+  if (!hasProcess(session) && !isWaitingDesktopSession(session)) return false;
   return typeof session.state === "string" && Number.isFinite(session.at);
+}
+
+function hasProcess(session) {
+  return Number.isSafeInteger(session.owner?.pid) && session.owner.pid >= 2;
+}
+
+// A desktop session taken from Claude Desktop's records, which has sent no hook event to this helper
+// yet, so it has no process: it waits, stopped, for its first event.
+function isWaitingDesktopSession(session) {
+  return session.app === "desktop" && session.owner?.pid === null && Boolean(session.stoppedAt) && isDesktopId(session.desktopId);
 }
 
 function isValidUpdate(update) {
@@ -156,7 +166,7 @@ export class Sessions {
   prune(now = Date.now(), running = isRunning) {
     let changed = false;
     for (const session of this.items.values()) {
-      if (running(session.owner.pid)) continue;
+      if (hasProcess(session) && running(session.owner.pid)) continue;
       if (!isDesktopSession(session)) {
         if (this.remove(session.id)) changed = true;
         continue;
@@ -178,6 +188,32 @@ export class Sessions {
       // The app may have resumed the session while its file was being read.
       if (this.items.get(session.id)?.stoppedAt !== session.stoppedAt) continue;
       if (this.remove(session.id)) changed = true;
+    }
+    return changed;
+  }
+
+  // Puts Claude Desktop's open sessions (from openDesktopSessions) on free Agent Keys, in the order
+  // given, until `keys` keys are taken. A session that already has a key, by its session id or its
+  // place in Claude Desktop's sidebar, is left alone. Each waits, stopped and idle, for its first hook
+  // event, which takes the key over from whichever process sends it. Returns true when any was added.
+  addDesktopSessions(open, now = Date.now(), keys = AGENT_KEYS) {
+    let changed = false;
+    for (const session of open) {
+      if (this.items.size >= keys) break;
+      if (this.items.has(session.id) || this.ended.has(session.id)) continue;
+      if ([...this.items.values()].some(({ desktopId }) => desktopId === session.desktopId)) continue;
+      this.items.set(session.id, {
+        id: session.id,
+        event: "SessionStart",
+        at: session.at,
+        owner: { pid: null, tty: null },
+        cwd: session.cwd,
+        app: "desktop",
+        desktopId: session.desktopId,
+        state: "idle",
+        stoppedAt: now,
+      });
+      changed = true;
     }
     return changed;
   }

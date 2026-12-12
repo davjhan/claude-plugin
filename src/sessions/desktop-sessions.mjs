@@ -2,11 +2,9 @@
 // deleted: a desktop session outlives its process, so no hook event says it ended. Bringing a session
 // forward is drivers/claude-desktop.mjs.
 import { readdir, readFile } from "node:fs/promises";
-import { homedir } from "node:os";
 import { join } from "node:path";
-import { isDesktopId } from "./identify.mjs";
-
-const DESKTOP_SESSIONS = join(homedir(), "Library", "Application Support", "Claude", "claude-code-sessions");
+import { desktopSessionsDirectory as DESKTOP_SESSIONS } from "../shared/locations.mjs";
+import { isDesktopId, SESSION_ID } from "./identify.mjs";
 
 async function listFolders(path) {
   try {
@@ -65,4 +63,45 @@ export async function desktopSessionState(desktopId, base = DESKTOP_SESSIONS) {
   }
   if (record.isArchived === true) return "archived";
   return "active";
+}
+
+// One record as an open Code session: { id, desktopId, cwd, at }, or null when it isn't one. Only
+// Code sessions ("ccd") with a Claude Code session behind them count; archived ones are closed.
+function openSession(record) {
+  if (record?.recordKind !== "ccd" || record.isArchived === true) return null;
+  if (!isDesktopId(record.sessionId)) return null;
+  if (typeof record.cliSessionId !== "string" || !SESSION_ID.test(record.cliSessionId)) return null;
+  const at = Number.isFinite(record.lastActivityAt) ? record.lastActivityAt : 0;
+  const cwd = typeof record.cwd === "string" ? record.cwd : "";
+  return { id: record.cliSessionId, desktopId: record.sessionId, cwd, at };
+}
+
+// Claude Desktop's open Code sessions, most recently active first. A helper that starts after they
+// last sent a hook event, such as after a restart or on a new computer, puts them on free Agent Keys.
+// Unreadable records are skipped: they are only a head start until each session's own events arrive.
+export async function openDesktopSessions(base = DESKTOP_SESSIONS) {
+  const sessions = [];
+  let folders;
+  try {
+    folders = await listOrganizationFolders(base);
+  } catch {
+    return [];
+  }
+  for (const folder of folders) {
+    let names;
+    try {
+      names = await readdir(folder);
+    } catch {
+      continue;
+    }
+    for (const name of names.filter((entry) => /^local_.*\.json$/.test(entry))) {
+      try {
+        const session = openSession(JSON.parse(await readFile(join(folder, name), "utf8")));
+        if (session) sessions.push(session);
+      } catch {
+        // Claude Desktop may be rewriting the file; the next check reads it again.
+      }
+    }
+  }
+  return sessions.sort((a, b) => b.at - a.at);
 }

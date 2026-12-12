@@ -24,6 +24,12 @@ export const settingsFile = join(directory, "settings.json");
 // The helper's session list, so a restarted helper keeps the Agent Keys.
 export const sessionsFile = join(directory, "sessions.json");
 
+// Claude Desktop's records of its Code sessions, which the plugin only reads. Under a test's
+// WORKLOUDER_STATE_DIR, so a test helper never reads the real ones.
+export const desktopSessionsDirectory = process.env.WORKLOUDER_STATE_DIR
+  ? join(directory, "claude-code-sessions")
+  : join(homedir(), "Library", "Application Support", "Claude", "claude-code-sessions");
+
 // Written by the running helper: its pid, the token every command must send, and its port.
 export const runtimeFile = join(directory, "runtime.json");
 

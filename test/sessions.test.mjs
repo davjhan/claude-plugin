@@ -3,7 +3,7 @@ import { test } from "node:test";
 import { mkdir, mkdtemp, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { desktopSessionState } from "../src/sessions/desktop-sessions.mjs";
+import { desktopSessionState, openDesktopSessions } from "../src/sessions/desktop-sessions.mjs";
 import { hookEvent, parseOwner } from "../src/sessions/identify.mjs";
 import { focusSession, newSession } from "../src/sessions/open-session.mjs";
 import { Sessions } from "../src/sessions/sessions.mjs";
@@ -353,4 +353,61 @@ test("a desktop session the helper hasn't seen takes a key on any event but Sess
   const finished = new Sessions();
   assert.equal(finished.receive(desktopEvent("Stop", 300)), true);
   assert.equal(finished.slots()[0].state, "complete");
+});
+
+// Claude Desktop's open Code sessions, newest first, for the Agent Keys a fresh helper has free.
+test("openDesktopSessions lists the open Code sessions in Claude Desktop's records, newest first", async () => {
+  const base = await mkdtemp(join(tmpdir(), "worklouder-desktop-test-"));
+  const folder = join(base, "account", "organization");
+  await mkdir(folder, { recursive: true });
+  const record = (name, fields) => writeFile(join(folder, `${name}.json`), JSON.stringify({
+    recordKind: "ccd", cwd: "/Users/me/project", isArchived: false, ...fields,
+  }));
+  await record("local_old", { sessionId: "local_old", cliSessionId: "old-cli", lastActivityAt: 100 });
+  await record("local_new", { sessionId: "local_new", cliSessionId: "new-cli", lastActivityAt: 300 });
+  await record("local_archived", { sessionId: "local_archived", cliSessionId: "gone-cli", isArchived: true, lastActivityAt: 400 });
+  await record("local_chat", { sessionId: "local_chat", recordKind: "chat", cliSessionId: "chat-cli", lastActivityAt: 500 });
+  await record("local_unused", { sessionId: "local_unused", lastActivityAt: 600 });
+  await writeFile(join(folder, "local_broken.json"), "{");
+  try {
+    assert.deepEqual(await openDesktopSessions(base), [
+      { id: "new-cli", desktopId: "local_new", cwd: "/Users/me/project", at: 300 },
+      { id: "old-cli", desktopId: "local_old", cwd: "/Users/me/project", at: 100 },
+    ]);
+    assert.deepEqual(await openDesktopSessions(join(base, "nothing")), []);
+  } finally {
+    await rm(base, { recursive: true, force: true });
+  }
+});
+
+test("free Agent Keys take Claude Desktop's open sessions until their own events arrive", () => {
+  const sessions = new Sessions();
+  sessions.receive(desktopEvent("UserPromptSubmit", 100));
+  const open = [
+    { id: "desktop-1", desktopId, cwd: "/private/tmp/project", at: 900 },
+    { id: "desktop-2", desktopId: "local_second", cwd: "/private/tmp/other", at: 800 },
+    { id: "desktop-3", desktopId: "local_third", cwd: "/private/tmp/other", at: 700 },
+  ];
+  // Only free keys are filled, and a session that already has a key keeps it.
+  assert.equal(sessions.addDesktopSessions(open, 1000, 2), true);
+  assert.deepEqual(sessions.slots().filter(Boolean).map(({ id }) => id), ["desktop-1", "desktop-2"]);
+  const added = sessions.slots()[1];
+  assert.equal(added.state, "idle");
+  assert.equal(added.stoppedAt, 1000);
+  assert.equal(sessions.addDesktopSessions(open, 1000, 2), false);
+
+  // The added session has no process yet; its first event, from any process, takes the key over.
+  const owner = { ...desktopOwner, pid: 300 };
+  const env = { ...desktopEnv, CLAUDE_CODE_HOST_SESSION_ID: "local_second" };
+  const event = hookEvent({ session_id: "desktop-2", hook_event_name: "PostToolUse", cwd: "/private/tmp/other" }, owner, env, 1100);
+  assert.equal(sessions.receive(event), true);
+  assert.equal(sessions.slots()[1].state, "working");
+  assert.equal(sessions.slots()[1].stoppedAt, undefined);
+
+  // It survives a helper restart, and pruning leaves it stopped rather than removing it.
+  const restored = new Sessions();
+  restored.restore(JSON.parse(JSON.stringify(sessions.snapshot())));
+  restored.addDesktopSessions(open, 1200);
+  restored.prune(1300, () => false);
+  assert.deepEqual(restored.slots().filter(Boolean).map(({ id }) => id), ["desktop-1", "desktop-2", "desktop-3"]);
 });
