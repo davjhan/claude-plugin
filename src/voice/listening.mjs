@@ -18,11 +18,11 @@ const RESTART_DELAYS = [1000, 5000, 30000, 30000, 30000];
 const PID = /^[1-9]\d{0,9}$/;
 
 // Claude Desktop records from its main process (dictation) or its audio service (voice calls), both
-// inside Claude.app. Claude Desktop's own claude runs from a claude.app bundle too. The native CLI
+// inside Claude.app; Claude Duet records from inside Claude Duet.app. Claude Desktop's own claude runs from a claude.app bundle too. The native CLI
 // runs as ~/.local/bin/claude or …/claude/versions/<version>.
 export function isClaudeProcess(path) {
   if (typeof path !== "string" || !path) return false;
-  if (/\/claude\.app\//i.test(path)) return true;
+  if (/\/claude( duet)?\.app\//i.test(path)) return true;
   if (basename(path) === "claude") return true;
   return /\/claude\/versions\/[^/]+$/.test(path);
 }

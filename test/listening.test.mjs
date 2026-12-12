@@ -52,7 +52,10 @@ test("Claude Desktop, its helpers and the claude CLI count as Claude; other apps
   assert.equal(isClaudeProcess("/Users/me/Library/Application Support/Claude/claude-code-fixed/a/claude.app/Contents/MacOS/claude"), true);
   assert.equal(isClaudeProcess("/Users/me/.local/bin/claude"), true);
   assert.equal(isClaudeProcess("/Users/me/.local/share/claude/versions/2.1.337"), true);
-  assert.equal(isClaudeProcess("/Applications/Claude Duet.app/Contents/MacOS/Aibo"), false);
+  // Claude Duet (com.anthropic.aibo.macOS) dictates and talks through its own process.
+  assert.equal(isClaudeProcess("/Applications/Claude Duet.app/Contents/MacOS/Aibo"), true);
+  assert.equal(isClaudeProcess("/Applications/Claude Duet.app/Contents/XPCServices/Helper.xpc/Contents/MacOS/Helper"), true);
+  assert.equal(isClaudeProcess("/Applications/Duet Display.app/Contents/MacOS/duet"), false);
   assert.equal(isClaudeProcess(PATHS.get(500)), false);
   assert.equal(isClaudeProcess(""), false);
   assert.equal(isClaudeProcess(undefined), false);
