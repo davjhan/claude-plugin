@@ -63,16 +63,16 @@ Code sessions in the Claude desktop app light their Agent Keys like terminal ses
 | /ship | Types `/ship`, to run a ship skill in the message box. |
 | New Chat | Opens a new Code session in the selected session's project folder. Claude Desktop may ask you to confirm the folder. A session started without a project opens the new-session page without one. |
 | Approve | Cmd+Enter approves a permission prompt or question. |
-| Microphone (Voice Mode) | Cmd+D starts or stops dictation. The key lights red while Claude listens to the microphone. It's the bottom-left key, which is double width on the Creator Micro V2 Pro. |
-| Submit | Enter sends what you typed in the message box. |
+| Microphone (Voice Mode) | Cmd+D starts or stops dictation. It's the bottom-left key, which is double width on the Creator Micro V2 Pro. |
+| Submit | Enter sends what you typed in the message box. The key lights red while Claude listens to the microphone. |
 | Encoder | Turning one way goes to the previous session, turning the other way sends Down, and pressing sends Enter. |
 | Joystick | Page Up, Page Down, Previous Session and Next Session. |
 
 The layer is laid out for a Creator Micro V2 Pro.
 
-The Microphone key lights red whenever Claude is listening: dictating in Claude Desktop, on a Claude Desktop voice call, or recording `/voice` in the Claude Code CLI. The light follows macOS, which reports the apps recording from a microphone, so it goes off however the recording ends, including Escape or the app's own button. Another app using the microphone doesn't light it. To light it, Input needs the key to be a plugin key rather than a plain Cmd+D, so the plugin sends Cmd+D itself, to the app in front. The light needs macOS 14.2 or later.
+The Submit key lights red whenever Claude is listening: dictating in Claude Desktop, on a Claude Desktop voice call, or recording `/voice` in the Claude Code CLI. The light follows macOS, which reports the apps recording from a microphone, so it goes off however the recording ends, including Escape or the app's own button. Another app using the microphone doesn't light it. To light it, Input needs the key to be a plugin key rather than a plain Enter, so the plugin sends Enter itself, to the app in front. Microphone is a plugin key too, and the plugin sends its Cmd+D. The light needs macOS 14.2 or later.
 
-The Microphone key sends its keystroke through System Events, so the first press may need **Accessibility** permission: allow the app Claude Code runs in (Claude, or your terminal) in **System Settings → Privacy & Security → Accessibility**. A Claude-Desktop layer added before plugin version 1.4.0 sends Cmd+D from the device, with no light; add the layer again in `/worklouder:setup` and remove the old copy in Input.
+The Microphone and Submit keys send their keystrokes through System Events, so the first press may need **Accessibility** permission: allow the app Claude Code runs in (Claude, or your terminal) in **System Settings → Privacy & Security → Accessibility**. An older Claude-Desktop layer has no lit Submit key; add the layer again in `/worklouder:setup` and remove the old copy in Input.
 
 ## Supported terminals and limitations
 
@@ -162,8 +162,8 @@ Run `/worklouder:status` first. It shows the Input connection, the selected devi
 - **Status says Work Louder is downloading Node.js, or that it needs Node.js 22.4 or later.** The first run downloads Node.js from nodejs.org. Check that your computer can reach nodejs.org, or install Node.js 22.4 or later yourself, then run `/worklouder:status` again.
 - **"Input authorization was revoked", or you denied the request.** Run `/worklouder:setup` and approve **Work Louder for Claude Code** in Input.
 - **The keys light up but pressing them does nothing.** Select the **Claude-CLI** or **Claude-Desktop** layer on the device. If status says Input couldn't find the Agent Keys, run `/worklouder:setup` and add the layer.
-- **The Microphone key reports that macOS blocked its keystroke.** Allow the app Claude Code runs in under **System Settings → Privacy & Security → Accessibility**, then press it again.
-- **The Microphone key never lights.** Select a Claude-Desktop layer added with plugin version 1.4.0 or later, as described in [Claude Desktop](#claude-desktop). `/worklouder:status` shows `Microphone: Claude is listening` while Claude records, or why it can't tell. It also shows the active layer number and the last keys the plugin received: a press of Microphone that isn't listed came from an old layer's plain keystroke. Input lights a plugin key on any layer of the profile, so select the new layer on the device, or delete the old one in Input so the new one takes its place.
+- **The Microphone or Submit key reports that macOS blocked its keystroke.** Allow the app Claude Code runs in under **System Settings → Privacy & Security → Accessibility**, then press it again.
+- **The Submit key never lights while Claude listens.** Add the Claude-Desktop layer again in `/worklouder:setup`, as described in [Claude Desktop](#claude-desktop). `/worklouder:status` shows `Microphone: Claude is listening` while Claude records, or why it can't tell. It also shows the active layer number and the last keys the plugin received: a press of Submit that isn't listed came from an old layer's plain keystroke. Input lights a plugin key on any layer of the profile, so select the new layer on the device, or delete the old one in Input so the new one takes its place.
 - **A key reports that the helper needs permission to control an app.** Allow it in **System Settings → Privacy & Security → Automation**, then press the key again.
 - **A session's key lights but can't be selected.** The session runs outside Terminal, iTerm2, Ghostty, kitty, WezTerm, tmux and Claude Desktop, or inside screen. See [Supported terminals and limitations](#supported-terminals-and-limitations).
 - **On Linux, keys show lights only, or report a missing tool.** Install what your desktop needs, as listed in [Linux](#linux), then start a new Claude Code session: the plugin checks the desktop when a session sends an event.

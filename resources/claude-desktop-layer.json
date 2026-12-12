@@ -72,7 +72,7 @@
             "keycode": "KC_NONE"
           },
           {
-            "keycode": "KC_ENT"
+            "keycode": "SA_24"
           }
         ]
       ],
@@ -285,6 +285,15 @@
       "payload": {
         "text": "/ship"
       }
+    },
+    {
+      "id": 24,
+      "name": "Submit",
+      "color": null,
+      "type": "API",
+      "payload": {
+        "id": "claude.submit"
+      }
     }
   ],
   "smartActionGroups": [
@@ -303,7 +312,8 @@
         14,
         20,
         21,
-        23
+        23,
+        24
       ]
     }
   ]

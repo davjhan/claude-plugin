@@ -1,5 +1,5 @@
 // Whether Claude is listening to the microphone right now: Claude Desktop dictating or on a voice
-// call, or a Claude Code CLI recording /voice. The Microphone key's light follows it.
+// call, or a Claude Code CLI recording /voice. The Submit key's light follows it.
 //
 // macOS only. Claude Code exposes no voice state to hooks or the status line, so the signal comes
 // from macOS: probe.jxa.js lists the processes recording from a microphone, and a process counts

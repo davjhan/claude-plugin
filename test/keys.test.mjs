@@ -16,6 +16,7 @@ function setup() {
   const focused = [];
   const opened = [];
   const dictated = [];
+  const submitted = [];
   const approvals = [];
   const reports = [];
   const keys = createKeys({
@@ -34,12 +35,16 @@ function setup() {
       dictated.push(sessions.selectedId);
       return "Sent Cmd+D for dictation.";
     },
+    submit: async () => {
+      submitted.push(sessions.selectedId);
+      return "Sent Enter to send the message.";
+    },
     approve: async (waiting) => {
       approvals.push(waiting);
       return waiting ? "approve" : "send";
     },
   });
-  return { keys, sessions, focused, opened, dictated, approvals, reports, seen };
+  return { keys, sessions, focused, opened, dictated, submitted, approvals, reports, seen };
 }
 
 async function press(keys, identifier) {
@@ -84,6 +89,16 @@ test("New Chat opens next to the selected session", async () => {
   sessions.selectedId = "s3";
   await press(keys, "claude.new");
   assert.deepEqual(opened, ["s1", "s3"]);
+});
+
+test("the Submit key sends Enter once per press without changing the selection", async () => {
+  const { keys, sessions, focused, submitted, reports } = setup();
+  sessions.selectedId = "s3";
+  await press(keys, "claude.submit");
+  assert.deepEqual(submitted, ["s3"]);
+  assert.deepEqual(focused, []);
+  assert.equal(sessions.selectedId, "s3");
+  assert.equal(reports.at(-1), "Sent Enter to send the message.");
 });
 
 test("the Microphone key sends dictation once per press without changing the selection", async () => {

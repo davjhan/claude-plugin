@@ -36,7 +36,7 @@ test("InputKit pairing, per-key lighting, layer confirmation and reconnection", 
     socket.on("message", (data) => {
       const call = JSON.parse(data);
       calls.push(call);
-      if (missingVoiceKey && call.method === "setKeyLighting" && call.params.identifier === "claude.voice") {
+      if (missingVoiceKey && call.method === "setKeyLighting" && call.params.identifier === "claude.submit") {
         socket.send(JSON.stringify({ jsonrpc: "2.0", id: call.id, error: { code: -32009, message: "No matching keys" } }));
         return;
       }
@@ -76,9 +76,9 @@ test("InputKit pairing, per-key lighting, layer confirmation and reconnection", 
   await device.render(slots, "session");
   const lighting = calls.filter(({ method }) => method === "setKeyLighting");
   assert.equal(lighting.length, 8);
-  // The Microphone and Approve / Send keys are dark while Claude isn't listening.
+  // The Submit and Approve / Send keys are dark while Claude isn't listening.
   assert.deepEqual(lighting[0].params, {
-    deviceId: 1, identifier: "claude.voice", isRegex: false,
+    deviceId: 1, identifier: "claude.submit", isRegex: false,
     color: 0, brightness: 0, effect: 1, speed: 0.35,
   });
   assert.equal(lighting[1].params.identifier, "claude.approve");
@@ -88,22 +88,22 @@ test("InputKit pairing, per-key lighting, layer confirmation and reconnection", 
     color: 0x2864ff, brightness: 0.8, effect: 6, speed: 0.35,
   });
   assert.equal(lighting[7].params.brightness, 0);
-  // Listening lights only the Microphone and Approve / Send keys; the Agent Keys are already current.
+  // Listening lights only the Submit and Approve / Send keys; the Agent Keys are already current.
   await device.render(slots, "session", true);
   const listening = calls.filter(({ method }) => method === "setKeyLighting").slice(8);
   assert.deepEqual(listening.map(({ params }) => [params.identifier, params.color, params.brightness]), [
-    ["claude.voice", 0xff2020, 0.8],
+    ["claude.submit", 0xff2020, 0.8],
     ["claude.approve", 0xff2020, 0.8],
   ]);
-  // A layer without the Microphone Smart Action (Claude-CLI, or an older Claude-Desktop layer)
+  // A layer without the Submit Smart Action (Claude-CLI, or an older Claude-Desktop layer)
   // is not reported as missing Agent Keys.
-  assert.equal(device.voiceKeyFound, true);
+  assert.equal(device.submitKeyFound, true);
   missingVoiceKey = true;
   await device.render(slots, "session", false);
   missingVoiceKey = false;
   assert.equal(device.error, null);
-  assert.equal(device.voiceKeyFound, false);
-  assert.deepEqual(device.listeningKeysFound, { "claude.voice": false, "claude.approve": true });
+  assert.equal(device.submitKeyFound, false);
+  assert.deepEqual(device.listeningKeysFound, { "claude.submit": false, "claude.approve": true });
   // Input numbers layers from one; the mock device reports layer 1 of the first profile.
   assert.deepEqual(device.activeLayer, { profile: 1, layer: 1 });
   assert.equal(calls.filter(({ method }) => method === "setKeyLighting").length, 12);

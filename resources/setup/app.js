@@ -24,7 +24,7 @@ const LAYERS = {
   desktop: {
     name: "Claude-Desktop",
     button: "Install Claude Code Desktop layer",
-    summary: "The Claude-Desktop layer adds six Agent Keys, encoder and joystick session switching and scrolling, Archive, /ship, New Chat, Approve, Submit, and dictation with a listening light for Code sessions in the Claude desktop app. Your existing layers stay in place.",
+    summary: "The Claude-Desktop layer adds six Agent Keys, encoder and joystick session switching and scrolling, Archive, /ship, New Chat, Approve, dictation, and a Submit key that lights while Claude listens, for Code sessions in the Claude desktop app. Your existing layers stay in place.",
     ready: "Open a Code session in the Claude desktop app. Agent Keys 1–6 follow your sessions there and in the terminal, and the joystick moves between them.",
     showStartCommand: false,
   },

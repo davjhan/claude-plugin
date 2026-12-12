@@ -6,10 +6,10 @@ import { settingsFile } from "../shared/locations.mjs";
 import { readPrivate, writePrivate } from "../shared/private-files.mjs";
 
 const COLORS = { idle: 0xffffff, working: 0x2864ff, waiting: 0xffb020, complete: 0x26cc62, error: 0xff3030 };
-// The Microphone and Approve / Send keys (Claude-Desktop layer): solid red while Claude listens,
-// dark otherwise.
-const VOICE_KEY = "claude.voice";
-const LISTENING_KEYS = [VOICE_KEY, "claude.approve"];
+// The Submit key (Claude-Desktop layer), and Approve / Send from older layers: solid red while
+// Claude listens, dark otherwise.
+const SUBMIT_KEY = "claude.submit";
+const LISTENING_KEYS = [SUBMIT_KEY, "claude.approve"];
 const LISTENING_COLOR = 0xff2020;
 const SUPPORTED = new Set(["codex_micro", "creator_micro_v2", "creator_micro_v2_base", "creator_micro_v2_pro"]);
 // Input's error when the active layer has no claude.agent.* keys, so their lights can't be set.
@@ -48,12 +48,12 @@ export class Device {
   revision = 0;
   refreshRevision = 0;
   instance = randomUUID();
-  // Whether Input knows the Microphone key (claude.voice): true, false, or null before the first try.
+  // Whether Input knows the Submit key (claude.submit): true, false, or null before the first try.
   // Input matches lighting against every layer of the active profile, so true means some layer has
   // the key, not necessarily the active one; false means none does. Status uses it to explain a
-  // Microphone key that never lights.
-  voiceKeyFound = null;
-  // The same for each listening key (claude.voice, claude.approve), by identifier.
+  // Submit key that never lights.
+  submitKeyFound = null;
+  // The same for each listening key (claude.submit, claude.approve), by identifier.
   listeningKeysFound = {};
   // Layer types whose first-run setup this helper has already opened.
   onboardingClaimed = new Set();
@@ -299,7 +299,7 @@ export class Device {
     }
   }
 
-  // listening: whether Claude is listening to the microphone, for the Microphone key.
+  // listening: whether Claude is listening to the microphone, for the Submit key.
   async render(slots, selectedId, listening = false) {
     const input = this.input;
     const deviceId = this.selected?.id;
@@ -368,7 +368,7 @@ export class Device {
       });
     } catch (error) {
       if (this.revision !== revision) return false;
-      // The Claude-CLI layer, and Claude-Desktop layers added before 1.4.0, have neither key.
+      // The Claude-CLI layer, and older Claude-Desktop layers, may have neither key.
       // That is not the Agent Keys' MISSING_KEYS error, so status says nothing about it.
       if (error.code !== MISSING_KEYS_ERROR) {
         // Left unapplied so the next render tries again, and the Agent Keys are still lit now.
@@ -378,7 +378,7 @@ export class Device {
       found = false;
     }
     if (this.revision === revision) this.lightingWorked(identifier);
-    if (identifier === VOICE_KEY) this.voiceKeyFound = found;
+    if (identifier === SUBMIT_KEY) this.submitKeyFound = found;
     this.listeningKeysFound = { ...this.listeningKeysFound, [identifier]: found };
     if (this.revision === revision) this.applied.set(identifier, signature);
     return this.revision === revision;
