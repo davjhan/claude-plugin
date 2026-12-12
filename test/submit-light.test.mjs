@@ -50,10 +50,10 @@ test("the Submit key is green while the message box has text to send, and dark o
   assert.deepEqual(submit, [[0, 0], [0x26cc62, 0.8], [0, 0]]);
 
   // An Agent Key whose session was opened since its last event is off, like an empty key, unless it's
-  // the selected session, whose key stays white.
+  // the selected session, whose key stays purple.
   const finished = { id: "s1", state: "complete" };
   await device.render([finished, null, null, null, null, null], null);
   await device.render([{ ...finished, seen: true }, null, null, null, null, null], "s1");
   await device.render([{ ...finished, seen: true }, null, null, null, null, null], "s2");
-  assert.deepEqual(agents, [[0, 0], [0x26cc62, 0.8], [0xffffff, 0.8], [0, 0]]);
+  assert.deepEqual(agents, [[0, 0], [0x26cc62, 0.8], [0x8a3cff, 0.8], [0, 0]]);
 });

@@ -33,10 +33,10 @@ test("only session starts and ends read the records", () => {
   assert.deepEqual([...OPEN_OR_CLOSE], ["SessionStart", "SessionEnd"]);
 });
 
-// The session in front (selected) keeps its key lit: white once its state has been seen.
-test("the selected session's key stays lit, white once seen", async () => {
+// The session in front (selected) keeps its key lit: purple once its state has been seen.
+test("the selected session's key stays lit, purple once seen", async () => {
   const { keyLight } = await import("../src/device/device.mjs");
-  assert.deepEqual(keyLight({ id: "a", state: "complete", seen: true }, "a"), { color: 0xffffff, brightness: 0.8, effect: 1 });
+  assert.deepEqual(keyLight({ id: "a", state: "complete", seen: true }, "a"), { color: 0x8a3cff, brightness: 0.8, effect: 1 });
   assert.deepEqual(keyLight({ id: "a", state: "complete" }, "a"), { color: 0x26cc62, brightness: 0.8, effect: 6 });
   assert.equal(keyLight({ id: "b", state: "complete", seen: true }, "a").brightness, 0);
 });
