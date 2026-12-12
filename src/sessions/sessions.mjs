@@ -74,8 +74,10 @@ export class Sessions {
     // Terminal sessions are found by their TTY. Desktop sessions have none.
     if (!desktop && !TTY.test(update.owner.tty)) return false;
     if (typeof update.owner.started !== "string") return false;
-    // Claude Desktop starts spare sessions before anyone uses them, so a desktop session takes a key on its first prompt.
-    if (desktop && !current && update.event !== "UserPromptSubmit") return false;
+    // Claude Desktop starts spare sessions before anyone uses them, and they send only SessionStart, so
+    // a desktop session takes a key on its first other event: usually its first prompt, or any event
+    // after a helper restart.
+    if (desktop && !current && update.event === "SessionStart") return false;
     if (!this.mayRestart(update)) return false;
     if (current && !sameOwner(current.owner, update.owner)) {
       if (!mayChangeProcess(update, current)) return false;

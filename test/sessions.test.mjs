@@ -342,3 +342,15 @@ test("restore skips malformed records and a selection that is not in the list", 
   assert.equal(new Sessions().restore(null), false);
   assert.equal(new Sessions().restore({ items: "nope" }), false);
 });
+
+// A helper that started after a session's last prompt, such as after a plugin update, still gives it
+// a key on its next event. Spare sessions send only SessionStart, so they still take none.
+test("a desktop session the helper hasn't seen takes a key on any event but SessionStart", () => {
+  const sessions = new Sessions();
+  assert.equal(sessions.receive(desktopEvent("SessionStart", 100)), false);
+  assert.equal(sessions.receive(desktopEvent("PostToolUse", 200)), true);
+  assert.equal(sessions.slots()[0].state, "working");
+  const finished = new Sessions();
+  assert.equal(finished.receive(desktopEvent("Stop", 300)), true);
+  assert.equal(finished.slots()[0].state, "complete");
+});

@@ -29,7 +29,7 @@ test("a session's first event carries the first-run setup URL for its layer type
   const { handleCommand, requested } = setup();
   const terminalStart = { event: "SessionStart", app: "ghostty" };
   assert.deepEqual(await handleCommand("event", terminalStart), { setupUrl: "setup-cli" });
-  // A desktop session's first event is its first prompt; Claude Desktop's spare sessions start without one.
+  // Claude Desktop's spare sessions send only SessionStart, so a desktop session's first key comes from another event.
   const desktopStart = { event: "SessionStart", app: "desktop" };
   assert.deepEqual(await handleCommand("event", desktopStart), { setupUrl: null });
   const desktopPrompt = { event: "UserPromptSubmit", app: "desktop" };
