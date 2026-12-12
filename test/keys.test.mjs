@@ -21,6 +21,7 @@ function setup({ hasText = null, listening = false, muteButton = null } = {}) {
   const dictated = [];
   const approvals = [];
   const mutePresses = [];
+  const cancels = [];
   const call = { muteButton, listening };
   const reports = [];
   const keys = createKeys({
@@ -40,6 +41,10 @@ function setup({ hasText = null, listening = false, muteButton = null } = {}) {
       return "Sent Cmd+D for dictation.";
     },
     hasText: () => hasText,
+    cancel: async (clear) => {
+      cancels.push(clear);
+      return clear ? "clear" : "escape";
+    },
     isListening: () => call.listening,
     pressMute: async () => {
       mutePresses.push(call.muteButton);
@@ -52,7 +57,7 @@ function setup({ hasText = null, listening = false, muteButton = null } = {}) {
       return waiting ? "approve" : "send";
     },
   });
-  return { keys, sessions, focused, opened, dictated, approvals, reports, seen, mutePresses, call };
+  return { keys, sessions, focused, opened, dictated, approvals, reports, seen, mutePresses, call, cancels };
 }
 
 async function press(keys, identifier) {
@@ -131,6 +136,19 @@ test("the Microphone key sends dictation once per press without changing the sel
   assert.deepEqual(focused, []);
   assert.equal(sessions.selectedId, "s3");
   assert.equal(reports.at(-1), "Sent Cmd+D for dictation.");
+});
+
+test("Cancel / Clear clears typed text, and otherwise sends Escape", async () => {
+  const typed = setup({ hasText: true });
+  await press(typed.keys, "claude.cancel");
+  assert.deepEqual(typed.cancels, [true]);
+  assert.equal(typed.reports.at(-1), "clear");
+  // An empty box, or one that can't be read, gets Escape: nothing is selected and deleted blindly.
+  const empty = setup({ hasText: false });
+  await press(empty.keys, "claude.cancel");
+  const unknown = setup();
+  await press(unknown.keys, "claude.cancel");
+  assert.deepEqual([...empty.cancels, ...unknown.cancels], [false, false]);
 });
 
 test("during a Claude Desktop call the Microphone key mutes, then unmutes", async () => {

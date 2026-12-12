@@ -3,11 +3,12 @@
 // selected one. On the Claude-Desktop layer, Microphone mutes or unmutes a Claude Desktop call, or
 // otherwise sends Cmd+D for dictation, and Submit (or
 // Approve / Send from older layers) approves a waiting prompt or sends the message box. Other keys in
-// the layer are plain keystrokes that Input sends itself.
+// the layer are plain keystrokes that Input sends itself. Cancel / Clear empties the message box, or
+// sends Escape when it is empty.
 import { appOf } from "../sessions/apps.mjs";
 import { focusSession, newSession } from "../sessions/open-session.mjs";
 import { pressCallMute } from "../voice/call-mute.mjs";
-import { approveOrSend, toggleDictation } from "./keystrokes.mjs";
+import { approveOrSend, cancelOrClear, toggleDictation } from "./keystrokes.mjs";
 
 const AGENT_KEY = /^claude\.agent\.([1-6])$/;
 const SESSION_KEY = /^claude\.session\.(next|previous)$/;
@@ -15,13 +16,14 @@ const NEW_CHAT_KEY = "claude.new";
 const VOICE_KEY = "claude.voice";
 const APPROVE_KEY = "claude.approve";
 const SUBMIT_KEY = "claude.submit";
+const CANCEL_KEY = "claude.cancel";
 const MAX_QUEUED = 8;
 const RECENT_KEYS = 5;
 // Input reports a release and then a click for the same press; the click is ignored within this time.
 const CLICK_AFTER_RELEASE = 80;
 
 function isClaudeKey(identifier) {
-  if ([NEW_CHAT_KEY, VOICE_KEY, APPROVE_KEY, SUBMIT_KEY].includes(identifier)) return true;
+  if ([NEW_CHAT_KEY, VOICE_KEY, APPROVE_KEY, SUBMIT_KEY, CANCEL_KEY].includes(identifier)) return true;
   return AGENT_KEY.test(identifier) || SESSION_KEY.test(identifier);
 }
 
@@ -35,7 +37,7 @@ function isClaudeKey(identifier) {
 export function createKeys({
   sessions, refresh, report, onActivity, isStopped, hasText = () => null, isListening = () => false,
   focus = focusSession, openNew = newSession, dictate = toggleDictation, pressMute = pressCallMute,
-  approve = approveOrSend,
+  approve = approveOrSend, cancel = cancelOrClear,
 }) {
   const down = new Set();
   // The last few keys Input reported, with what each did, for status.
@@ -109,6 +111,7 @@ export function createKeys({
   async function runKey(identifier) {
     if (identifier === VOICE_KEY) return microphone();
     if (identifier === SUBMIT_KEY || identifier === APPROVE_KEY) return approve(shouldApprove());
+    if (identifier === CANCEL_KEY) return cancel(hasText() === true);
     if (identifier === NEW_CHAT_KEY) {
       const selected = sessions.items.get(sessions.selectedId) ?? sessions.slots()[0];
       await openNew(selected);

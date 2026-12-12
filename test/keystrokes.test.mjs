@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { accessibilityHelp, approveOrSend, toggleDictation } from "../src/helper/keystrokes.mjs";
+import { accessibilityHelp, approveOrSend, cancelOrClear, toggleDictation } from "../src/helper/keystrokes.mjs";
 
 // Runs a key's function with a stand-in for osascript and returns the script it ran.
 async function scriptFor(press) {
@@ -26,6 +26,15 @@ test("Submit approves a waiting prompt with Cmd+Enter and otherwise sends the me
   const sending = await scriptFor((execute, platform) => approveOrSend(false, execute, platform));
   assert.equal(sending.script, 'tell application "System Events" to key code 36');
   assert.equal(sending.message, "Sent Enter to send the message.");
+});
+
+test("Cancel / Clear selects and deletes the message box, or sends Escape", async () => {
+  const clearing = await scriptFor((execute, platform) => cancelOrClear(true, execute, platform));
+  assert.equal(clearing.script, 'tell application "System Events"\nkeystroke "a" using command down\nkey code 51\nend tell');
+  assert.equal(clearing.message, "Cleared the message box.");
+  const escaping = await scriptFor((execute, platform) => cancelOrClear(false, execute, platform));
+  assert.equal(escaping.script, 'tell application "System Events" to key code 53');
+  assert.equal(escaping.message, "Sent Escape to stop Claude or close the prompt.");
 });
 
 test("a blocked keystroke explains macOS's Accessibility permission, naming the key", async () => {

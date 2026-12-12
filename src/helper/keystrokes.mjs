@@ -3,6 +3,8 @@
 // Approve / Send) or choose their keystroke (Submit, Approve / Send). They go through System Events
 // to the app in front, as the plain keys did.
 //   Microphone      Cmd+D starts or stops dictation in a Claude Desktop Code session.
+//   Cancel / Clear  Cmd+A then Delete empties the message box while it has text; otherwise Escape
+//                   stops Claude or closes the prompt.
 //   Submit, and Approve / Send from older layers: Cmd+Enter approves a waiting prompt; otherwise
 //                   Enter sends the message box. Plain Enter does nothing on a permission prompt.
 import { execFile } from "node:child_process";
@@ -10,10 +12,14 @@ import { promisify } from "node:util";
 
 const run = promisify(execFile);
 const RETURN_KEY = 36;
+const ESCAPE_KEY = 53;
+const DELETE_KEY = 51;
 const SCRIPTS = {
   "Cmd+D": 'tell application "System Events" to keystroke "d" using command down',
   "Cmd+Enter": `tell application "System Events" to key code ${RETURN_KEY} using command down`,
   Enter: `tell application "System Events" to key code ${RETURN_KEY}`,
+  Escape: `tell application "System Events" to key code ${ESCAPE_KEY}`,
+  "Cmd+A, Delete": `tell application "System Events"\nkeystroke "a" using command down\nkey code ${DELETE_KEY}\nend tell`,
 };
 // osascript's errors when macOS refuses synthetic keystrokes: "not allowed to send keystrokes" (1002),
 // or "not allowed assistive access" (-1719, -25211).
@@ -49,4 +55,15 @@ export async function approveOrSend(waiting, execute = run, platform = process.p
   }
   await send("Submit", "Enter", execute, platform);
   return "Sent Enter to send the message.";
+}
+
+// hasText: whether Claude Desktop's focused message box has text. Only then is it selected and
+// deleted, so Cmd+A never lands anywhere else.
+export async function cancelOrClear(hasText, execute = run, platform = process.platform) {
+  if (hasText) {
+    await send("Cancel / Clear", "Cmd+A, Delete", execute, platform);
+    return "Cleared the message box.";
+  }
+  await send("Cancel / Clear", "Escape", execute, platform);
+  return "Sent Escape to stop Claude or close the prompt.";
 }

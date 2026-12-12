@@ -73,17 +73,17 @@ assert.deepEqual(actionKeys(cliLayer, 5), [
 ]);
 // The Claude-Desktop layer is laid out for a Creator Micro V2 Pro. Its bottom-left key is double
 // width on that device, so Microphone fills both positions and Input lights both of its lights.
-// Archive is Ctrl+Option+A, Approve is Cmd+Enter and /ship types the ship skill.
-// Microphone (Voice Mode) and Submit are API Smart Actions: the helper sends Cmd+D and Enter for them,
-// and lights Microphone while Claude listens.
+// Archive is Ctrl+Option+A and /ship types the ship skill. Microphone (Voice Mode), Send / Approve
+// and Cancel / Clear are API Smart Actions: the helper sends their keystrokes, mutes a call, and
+// lights Microphone while Claude listens and Send / Approve while there is text to send.
 assert.deepEqual(desktopLayer.layer.layout.encoders[0].map(({ keycode }) => keycode), ["SA_13", "KC_DOWN", "KC_ENT"]);
-assert.deepEqual(rowKeycodes(desktopLayer, 2), ["KA_1", "SA_23", "SA_20", "KA_2"]);
+assert.deepEqual(rowKeycodes(desktopLayer, 2), ["KA_1", "SA_23", "SA_20", "SA_25"]);
 assert.deepEqual(rowKeycodes(desktopLayer, 3), ["SA_21", "SA_21", "SA_24"]);
 assert.deepEqual(actionKeys(desktopLayer, 1), [["KC_LCTL", 1], ["KC_LALT", 1], ["KC_A", 2], ["KC_LCTL", 0], ["KC_LALT", 0]]);
-assert.deepEqual(actionKeys(desktopLayer, 2), [["KC_LGUI", 1], ["KC_ENT", 1], ["KC_LGUI", 0]]);
 assert.deepEqual(desktopLayer.smartActions.find(({ id }) => id === 21)?.payload, { id: "claude.voice" });
 assert.deepEqual(desktopLayer.smartActions.find(({ id }) => id === 23)?.payload, { text: "/ship" });
 assert.deepEqual(desktopLayer.smartActions.find(({ id }) => id === 24)?.payload, { id: "claude.submit" });
+assert.deepEqual(desktopLayer.smartActions.find(({ id }) => id === 25)?.payload, { id: "claude.cancel" });
 // Every SA_<id> key, the encoder's and joystick's included, must refer to a Smart Action the layer
 // defines, and every one must be in the layer's Smart Action group.
 const desktopSmartIds = desktopLayer.smartActions.map(({ id }) => id);

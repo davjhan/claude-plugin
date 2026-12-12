@@ -61,7 +61,7 @@
             "keycode": "SA_20"
           },
           {
-            "keycode": "KA_2"
+            "keycode": "SA_25"
           }
         ],
         [
@@ -149,28 +149,6 @@
           "actionType": 0
         }
       ]
-    },
-    {
-      "id": 2,
-      "name": "Approve",
-      "color": null,
-      "keyInputs": [
-        {
-          "keycode": "KC_LGUI",
-          "delay": 0,
-          "actionType": 1
-        },
-        {
-          "keycode": "KC_ENT",
-          "delay": 0,
-          "actionType": 1
-        },
-        {
-          "keycode": "KC_LGUI",
-          "delay": 0,
-          "actionType": 0
-        }
-      ]
     }
   ],
   "actionGroups": [
@@ -179,8 +157,7 @@
       "name": "Claude-Desktop",
       "color": "#D97757",
       "actionIds": [
-        1,
-        2
+        1
       ]
     }
   ],
@@ -288,11 +265,20 @@
     },
     {
       "id": 24,
-      "name": "Submit",
+      "name": "Send / Approve",
       "color": null,
       "type": "API",
       "payload": {
         "id": "claude.submit"
+      }
+    },
+    {
+      "id": 25,
+      "name": "Cancel / Clear",
+      "color": null,
+      "type": "API",
+      "payload": {
+        "id": "claude.cancel"
       }
     }
   ],
@@ -313,7 +299,8 @@
         20,
         21,
         23,
-        24
+        24,
+        25
       ]
     }
   ]
