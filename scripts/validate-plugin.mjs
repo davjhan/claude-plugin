@@ -39,16 +39,16 @@ function rowKeycodes(layer, row) {
   return layer.layer.layout.base[row].map(({ keycode }) => keycode);
 }
 
-// Both layers share the Agent Keys, session switching, New Chat, encoder, joystick and Decline.
+// Both layers share the Agent Keys, session switching and New Chat.
 for (const [layer, name] of [[cliLayer, "Claude-CLI"], [desktopLayer, "Claude-Desktop"]]) {
   assert.equal(layer.name, name);
   assert.equal(layer.layer.name, name);
   const mappings = new Set(layer.smartActions.map(({ payload }) => payload.id));
   for (let index = 1; index <= 6; index++) assert.ok(mappings.has(`claude.agent.${index}`));
   for (const identifier of ["claude.session.next", "claude.session.previous", "claude.new"]) assert.ok(mappings.has(identifier));
-  assert.deepEqual(layer.layer.layout.encoders[0].map(({ keycode }) => keycode), ["KC_UP", "KC_DOWN", "KC_ENT"]);
   assert.deepEqual(layer.layer.layout.joystick.sectors.map(({ k }) => k), ["KC_PGUP", "SA_14", "KC_PGDN", "SA_13"]);
-  assert.equal(layer.layer.layout.base[2][2].keycode, "KC_ESC");
+  // Input's addLayer refuses CMD_STEP Smart Actions.
+  for (const { type } of layer.smartActions) assert.notEqual(type, "CMD_STEP");
   assert.deepEqual(layer.layer.lights, { backlight: { effect: 0 }, underglow: { effect: 0 } });
   for (const group of [...layer.actionGroups, ...layer.multiactionGroups, ...layer.smartActionGroups]) {
     assert.equal(group.name, name);
@@ -65,23 +65,33 @@ for (const [layer, name] of [[cliLayer, "Claude-CLI"], [desktopLayer, "Claude-De
     for (const id of group.actionIds) assert.ok(actionIds.has(id), `${name} group action ${id}`);
   }
 }
+assert.deepEqual(cliLayer.layer.layout.encoders[0].map(({ keycode }) => keycode), ["KC_UP", "KC_DOWN", "KC_ENT"]);
 assert.deepEqual(rowKeycodes(cliLayer, 2), ["KA_5", "KC_ENT", "KC_ESC", "KA_4"]);
 assert.deepEqual(rowKeycodes(cliLayer, 3), ["KC_SPC", "KC_NONE", "SA_20"]);
 assert.deepEqual(actionKeys(cliLayer, 5), [
   ["KC_SLSH", 2], ["KC_D", 2], ["KC_I", 2], ["KC_F", 2], ["KC_F", 2], ["KC_ENT", 2],
 ]);
-// Claude Desktop's shortcuts: Cmd+Shift+I opens the model menu and Cmd+Shift+D toggles the diff pane.
-// Microphone and Approve / Send are API Smart Actions: the helper lights Microphone while Claude listens
-// and sends Cmd+D for it, and sends Cmd+Enter (a prompt is waiting) or Enter (send the message) for Approve.
-assert.deepEqual(rowKeycodes(desktopLayer, 2), ["KA_5", "SA_22", "KC_ESC", "KA_4"]);
-assert.deepEqual(rowKeycodes(desktopLayer, 3), ["SA_21", "KA_8", "SA_20"]);
-assert.deepEqual(actionKeys(desktopLayer, 4), [["KC_LGUI", 1], ["KC_LSFT", 1], ["KC_I", 1], ["KC_LSFT", 0], ["KC_LGUI", 0]]);
-// Cmd+B shows or hides the sidebar.
-assert.deepEqual(actionKeys(desktopLayer, 8), [["KC_LGUI", 1], ["KC_B", 1], ["KC_LGUI", 0]]);
-assert.deepEqual(actionKeys(desktopLayer, 5), [["KC_LGUI", 1], ["KC_LSFT", 1], ["KC_D", 1], ["KC_LSFT", 0], ["KC_LGUI", 0]]);
+// The Claude-Desktop layer is the layout from the maintainer's Creator Micro V2 Pro. Its bottom-left
+// key is a double-width key on that device, so the position beside it stays KC_NONE.
+// Archive is Ctrl+Option+A, Approve is Cmd+Enter, /ship types the ship skill, and Submit is Enter.
+// Microphone (Voice Mode) is an API Smart Action: the helper lights it while Claude listens and sends Cmd+D.
+assert.deepEqual(desktopLayer.layer.layout.encoders[0].map(({ keycode }) => keycode), ["SA_13", "KC_DOWN", "KC_ENT"]);
+assert.deepEqual(rowKeycodes(desktopLayer, 2), ["KA_1", "SA_23", "SA_20", "KA_2"]);
+assert.deepEqual(rowKeycodes(desktopLayer, 3), ["SA_21", "KC_NONE", "KC_ENT"]);
+assert.deepEqual(actionKeys(desktopLayer, 1), [["KC_LCTL", 1], ["KC_LALT", 1], ["KC_A", 2], ["KC_LCTL", 0], ["KC_LALT", 0]]);
+assert.deepEqual(actionKeys(desktopLayer, 2), [["KC_LGUI", 1], ["KC_ENT", 1], ["KC_LGUI", 0]]);
 assert.deepEqual(desktopLayer.smartActions.find(({ id }) => id === 21)?.payload, { id: "claude.voice" });
-assert.deepEqual(desktopLayer.smartActions.find(({ id }) => id === 22)?.payload, { id: "claude.approve" });
-for (const id of [21, 22]) assert.ok(desktopLayer.smartActionGroups[0].actionIds.includes(id));
+assert.deepEqual(desktopLayer.smartActions.find(({ id }) => id === 23)?.payload, { text: "/ship" });
+// Every SA_<id> key, the encoder's and joystick's included, must refer to a Smart Action the layer
+// defines, and every one must be in the layer's Smart Action group.
+const desktopSmartIds = desktopLayer.smartActions.map(({ id }) => id);
+const desktopKeycodes = [
+  ...desktopLayer.layer.layout.base.flat(), ...desktopLayer.layer.layout.encoders.flat(),
+].map(({ keycode }) => keycode).concat(desktopLayer.layer.layout.joystick.sectors.map(({ k }) => k));
+for (const keycode of desktopKeycodes.filter((code) => code.startsWith("SA_"))) {
+  assert.ok(desktopSmartIds.includes(Number(keycode.slice(3))), `Claude-Desktop key ${keycode}`);
+}
+assert.deepEqual(desktopLayer.smartActionGroups[0].actionIds, desktopSmartIds);
 await access(new URL("worklouder", import.meta.url), constants.X_OK);
 await access(new URL("install-node", import.meta.url), constants.X_OK);
 const runtime = Object.fromEntries((await readFile(new URL("node-runtime", import.meta.url), "utf8"))

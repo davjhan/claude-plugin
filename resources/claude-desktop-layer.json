@@ -52,16 +52,16 @@
         ],
         [
           {
-            "keycode": "KA_5"
+            "keycode": "KA_1"
           },
           {
-            "keycode": "SA_22"
+            "keycode": "SA_23"
           },
           {
-            "keycode": "KC_ESC"
+            "keycode": "SA_20"
           },
           {
-            "keycode": "KA_4"
+            "keycode": "KA_2"
           }
         ],
         [
@@ -69,17 +69,17 @@
             "keycode": "SA_21"
           },
           {
-            "keycode": "KA_8"
+            "keycode": "KC_NONE"
           },
           {
-            "keycode": "SA_20"
+            "keycode": "KC_ENT"
           }
         ]
       ],
       "encoders": [
         [
           {
-            "keycode": "KC_UP"
+            "keycode": "SA_13"
           },
           {
             "keycode": "KC_DOWN"
@@ -94,23 +94,23 @@
         "sectors": [
           {
             "k": "KC_PGUP",
-            "a1": 0.625,
-            "a2": 0.875
+            "a1": 0.1875,
+            "a2": 0.3125
           },
           {
             "k": "SA_14",
-            "a1": 0.875,
-            "a2": 0.125
+            "a1": 0.3125,
+            "a2": 0.6041666666666667
           },
           {
             "k": "KC_PGDN",
-            "a1": 0.125,
-            "a2": 0.375
+            "a1": 0.6041666666666667,
+            "a2": 0.8958333333333335
           },
           {
             "k": "SA_13",
-            "a1": 0.375,
-            "a2": 0.625
+            "a1": 0.8958333333333334,
+            "a2": 0.1875
           }
         ]
       }
@@ -119,40 +119,40 @@
   },
   "actions": [
     {
-      "id": 4,
-      "name": "Open Model Picker",
+      "id": 1,
+      "name": "Archive",
       "color": null,
       "keyInputs": [
         {
-          "keycode": "KC_LGUI",
+          "keycode": "KC_LCTL",
           "delay": 0,
           "actionType": 1
         },
         {
-          "keycode": "KC_LSFT",
+          "keycode": "KC_LALT",
           "delay": 0,
           "actionType": 1
         },
         {
-          "keycode": "KC_I",
+          "keycode": "KC_A",
           "delay": 0,
-          "actionType": 1
+          "actionType": 2
         },
         {
-          "keycode": "KC_LSFT",
+          "keycode": "KC_LCTL",
           "delay": 0,
           "actionType": 0
         },
         {
-          "keycode": "KC_LGUI",
+          "keycode": "KC_LALT",
           "delay": 0,
           "actionType": 0
         }
       ]
     },
     {
-      "id": 5,
-      "name": "Review Changes",
+      "id": 2,
+      "name": "Approve",
       "color": null,
       "keyInputs": [
         {
@@ -161,39 +161,7 @@
           "actionType": 1
         },
         {
-          "keycode": "KC_LSFT",
-          "delay": 0,
-          "actionType": 1
-        },
-        {
-          "keycode": "KC_D",
-          "delay": 0,
-          "actionType": 1
-        },
-        {
-          "keycode": "KC_LSFT",
-          "delay": 0,
-          "actionType": 0
-        },
-        {
-          "keycode": "KC_LGUI",
-          "delay": 0,
-          "actionType": 0
-        }
-      ]
-    },
-    {
-      "id": 8,
-      "name": "Toggle Sidebar",
-      "color": null,
-      "keyInputs": [
-        {
-          "keycode": "KC_LGUI",
-          "delay": 0,
-          "actionType": 1
-        },
-        {
-          "keycode": "KC_B",
+          "keycode": "KC_ENT",
           "delay": 0,
           "actionType": 1
         },
@@ -211,9 +179,8 @@
       "name": "Claude-Desktop",
       "color": "#D97757",
       "actionIds": [
-        4,
-        5,
-        8
+        1,
+        2
       ]
     }
   ],
@@ -303,7 +270,7 @@
     },
     {
       "id": 21,
-      "name": "Dictation",
+      "name": "Voice Mode",
       "color": null,
       "type": "API",
       "payload": {
@@ -311,12 +278,12 @@
       }
     },
     {
-      "id": 22,
-      "name": "Approve / Send",
+      "id": 23,
+      "name": "Ship skill",
       "color": null,
-      "type": "API",
+      "type": "TEXT_STEP",
       "payload": {
-        "id": "claude.approve"
+        "text": "/ship"
       }
     }
   ],
@@ -336,7 +303,7 @@
         14,
         20,
         21,
-        22
+        23
       ]
     }
   ]

@@ -58,30 +58,21 @@ Code sessions in the Claude desktop app light their Agent Keys like terminal ses
 
 | Control | Claude-Desktop layer |
 | --- | --- |
-| Approve / Send | When the session in front waits on a permission prompt or a question, Cmd+Enter approves it. Otherwise Enter sends what you typed in the message box. Like Microphone, it lights red while Claude listens. |
-| Decline | Escape, as in the CLI layer. It declines a permission prompt and stops the turn. |
-| Model picker | Cmd+Shift+I opens the model menu. |
-| Review Changes | Cmd+Shift+D shows or hides the diff pane. |
-| Microphone | Cmd+D starts or stops dictation. The key lights red while Claude listens to the microphone. |
-| Sidebar | Cmd+B shows or hides the sidebar. It's on the bottom row's middle position, which the Claude-CLI layer leaves empty. |
-| Encoder | Up, Down and Enter, as in the CLI layer. Claude Desktop has no keyboard control for moving between the options of a permission prompt or question, so pick those with the mouse. |
-| Joystick up / down | Page Up and Page Down, as in the CLI layer. |
+| Agent Keys | The top two rows, as in the CLI layer. |
+| Archive | Ctrl+Option+A archives the session in front. |
+| /ship | Types `/ship`, to run a ship skill in the message box. |
 | New Chat | Opens a new Code session in the selected session's project folder. Claude Desktop may ask you to confirm the folder. A session started without a project opens the new-session page without one. |
+| Approve | Cmd+Enter approves a permission prompt or question. |
+| Microphone (Voice Mode) | Cmd+D starts or stops dictation. The key lights red while Claude listens to the microphone. It's the bottom-left key, which is double width on the Creator Micro V2 Pro. |
+| Submit | Enter sends what you typed in the message box. |
+| Encoder | Turning one way goes to the previous session, turning the other way sends Down, and pressing sends Enter. |
+| Joystick | Page Up, Page Down, Previous Session and Next Session. |
 
-The Microphone and Approve / Send keys light red whenever Claude is listening: dictating in Claude Desktop, on a Claude Desktop voice call, or recording `/voice` in the Claude Code CLI. The light follows macOS, which reports the apps recording from a microphone, so it goes off however the recording ends, including Escape or the app's own button. Another app using the microphone doesn't light it. To light it, Input needs the key to be a plugin key rather than a plain Cmd+D, so the plugin sends Cmd+D itself, to the app in front. The light needs macOS 14.2 or later.
+The layer is the layout from the maintainer's own Creator Micro V2 Pro.
 
-Approve / Send is a plugin key too, so the plugin can choose its keystroke. Claude Desktop doesn't tell plugins which session is in front, so "the session in front" means the one you last picked from the Micro or last sent a prompt to. If another session is in front, a press there sends Enter, which does nothing on a permission prompt; pick it from the Micro first.
+The Microphone key lights red whenever Claude is listening: dictating in Claude Desktop, on a Claude Desktop voice call, or recording `/voice` in the Claude Code CLI. The light follows macOS, which reports the apps recording from a microphone, so it goes off however the recording ends, including Escape or the app's own button. Another app using the microphone doesn't light it. To light it, Input needs the key to be a plugin key rather than a plain Cmd+D, so the plugin sends Cmd+D itself, to the app in front. The light needs macOS 14.2 or later.
 
-Both keys send their keystrokes through System Events, so the first press may need **Accessibility** permission: allow the app Claude Code runs in (Claude, or your terminal) in **System Settings → Privacy & Security → Accessibility**. A Claude-Desktop layer added before plugin version 1.4.0 sends Cmd+D and Cmd+Enter from the device, with no light and no Send; add the layer again in `/worklouder:setup` and remove the old copy in Input.
-
-How desktop sessions use the keys:
-
-- **A session takes a key on its first prompt.** Claude Desktop starts spare sessions in the background when it launches; they don't take keys until you use them.
-- **The key stays while the session is in the sidebar.** Claude Desktop stops a session's process when it quits, updates itself in the background, or runs low on memory, and starts it again when you open the session. The key keeps its color meanwhile, and pressing it reopens and resumes the session.
-- **Archiving or deleting the session frees its key** within a few seconds. The plugin reads Claude Desktop's session records in `~/Library/Application Support/Claude/claude-code-sessions` to tell an archived session from a stopped one.
-- **Cloud and SSH sessions are not tracked.** They run on another machine.
-
-The plugin opens desktop sessions with `claude://code/continue?session=…`, the link behind Claude Desktop's own **Continue Last Claude Code Session** menu item, and New Chat uses `claude://code/new`. Claude Desktop documents `claude://code/new` but not `claude://code/continue`, so a future Claude Desktop update could change it.
+The Microphone key sends its keystroke through System Events, so the first press may need **Accessibility** permission: allow the app Claude Code runs in (Claude, or your terminal) in **System Settings → Privacy & Security → Accessibility**. A Claude-Desktop layer added before plugin version 1.4.0 sends Cmd+D from the device, with no light; add the layer again in `/worklouder:setup` and remove the old copy in Input.
 
 ## Supported terminals and limitations
 
@@ -171,12 +162,12 @@ Run `/worklouder:status` first. It shows the Input connection, the selected devi
 - **Status says Work Louder is downloading Node.js, or that it needs Node.js 22.4 or later.** The first run downloads Node.js from nodejs.org. Check that your computer can reach nodejs.org, or install Node.js 22.4 or later yourself, then run `/worklouder:status` again.
 - **"Input authorization was revoked", or you denied the request.** Run `/worklouder:setup` and approve **Work Louder for Claude Code** in Input.
 - **The keys light up but pressing them does nothing.** Select the **Claude-CLI** or **Claude-Desktop** layer on the device. If status says Input couldn't find the Agent Keys, run `/worklouder:setup` and add the layer.
-- **The Microphone or Approve / Send key reports that macOS blocked its keystroke.** Allow the app Claude Code runs in under **System Settings → Privacy & Security → Accessibility**, then press it again.
-- **The Microphone key never lights.** Select a Claude-Desktop layer added with plugin version 1.4.0 or later, as described in [Claude Desktop](#claude-desktop). `/worklouder:status` shows `Microphone: Claude is listening` while Claude records, or why it can't tell. It also shows the active layer number and the last keys the plugin received: a press of Microphone or Approve / Send that isn't listed came from an old layer's plain keystroke. Input lights a plugin key on any layer of the profile, so select the new layer on the device, or delete the old one in Input so the new one takes its place.
+- **The Microphone key reports that macOS blocked its keystroke.** Allow the app Claude Code runs in under **System Settings → Privacy & Security → Accessibility**, then press it again.
+- **The Microphone key never lights.** Select a Claude-Desktop layer added with plugin version 1.4.0 or later, as described in [Claude Desktop](#claude-desktop). `/worklouder:status` shows `Microphone: Claude is listening` while Claude records, or why it can't tell. It also shows the active layer number and the last keys the plugin received: a press of Microphone that isn't listed came from an old layer's plain keystroke. Input lights a plugin key on any layer of the profile, so select the new layer on the device, or delete the old one in Input so the new one takes its place.
 - **A key reports that the helper needs permission to control an app.** Allow it in **System Settings → Privacy & Security → Automation**, then press the key again.
 - **A session's key lights but can't be selected.** The session runs outside Terminal, iTerm2, Ghostty, kitty, WezTerm, tmux and Claude Desktop, or inside screen. See [Supported terminals and limitations](#supported-terminals-and-limitations).
 - **On Linux, keys show lights only, or report a missing tool.** Install what your desktop needs, as listed in [Linux](#linux), then start a new Claude Code session: the plugin checks the desktop when a session sends an event.
-- **Model picker does nothing.** In a terminal, set Option to act as Meta, as described in [Controls](#controls). In Claude Desktop, select the **Claude-Desktop** layer: the CLI layer's shortcuts don't work there.
+- **Model picker does nothing.** In a terminal, set Option to act as Meta, as described in [Controls](#controls). The Claude-Desktop layer has no model picker key, and the CLI layer's Option+P doesn't work in Claude Desktop.
 - **A desktop key stays lit after you closed the session.** Only archiving or deleting a session frees its key; a session that's still in Claude Desktop's sidebar keeps it.
 - **"Port … is used by another app."** Another app took the port the helper listens on. Pick a free one, as described in [Change the helper port](#change-the-helper-port).
 - **"Could not start the local Work Louder helper."** Run the command again. If it keeps failing, report it at [feedback.worklouder.cc](https://feedback.worklouder.cc/) with the output of `/worklouder:status`.
