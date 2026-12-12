@@ -12,6 +12,17 @@ const MAX_SESSIONS = 64;
 const MAX_ENDED = 64;
 // Archiving writes isArchived about a second after SessionEnd reaches the hook, so the check waits.
 const ARCHIVE_DELAY = 2000;
+// Sessions a snapshot keeps, oldest first: the six on keys and the next ones in line. It also keeps
+// the saved file well under the private file size limit.
+const MAX_SAVED = 24;
+
+// A saved session record that can be used again.
+function isSavedSession(session) {
+  if (!session || typeof session !== "object") return false;
+  if (typeof session.id !== "string" || !SESSION_ID.test(session.id)) return false;
+  if (!Number.isSafeInteger(session.owner?.pid) || session.owner.pid < 2) return false;
+  return typeof session.state === "string" && Number.isFinite(session.at);
+}
 
 function isValidUpdate(update) {
   if (!EVENT_STATES.has(update?.event)) return false;
@@ -167,6 +178,23 @@ export class Sessions {
       if (this.remove(session.id)) changed = true;
     }
     return changed;
+  }
+
+  // What the helper saves, so a restarted helper keeps the Agent Keys instead of waiting for each
+  // session's next hook event.
+  snapshot() {
+    return { items: [...this.items.values()].slice(0, MAX_SAVED), selectedId: this.selectedId };
+  }
+
+  // Loads a snapshot into an empty list. Returns false when it holds nothing usable. Sessions whose
+  // process has gone since are dealt with by the next prune.
+  restore(snapshot) {
+    if (!Array.isArray(snapshot?.items)) return false;
+    for (const session of snapshot.items.filter(isSavedSession).slice(0, MAX_SAVED)) {
+      this.items.set(session.id, session);
+    }
+    if (this.items.has(snapshot.selectedId)) this.selectedId = snapshot.selectedId;
+    return this.items.size > 0;
   }
 
   // The six Agent Keys: the six oldest sessions, or null for an empty key.

@@ -16,7 +16,8 @@ Three kinds of process run the same entry point, `src/main.mjs`, through `script
 Hooks and commands only report and ask. The helper keeps all state, talks to Input, and acts on key
 presses. There is never more than one helper.
 
-The helper stops itself when idle only when no session holds a key and Input is not connected: Input
+The helper saves its session list to `sessions.json` whenever it changes and loads it on start, so a
+restarted helper keeps the Agent Keys. The helper stops itself when idle only when no session holds a key and Input is not connected: Input
 sends a key press only to a connected helper, so a stopped one would leave every key dead. It also stops, sessions or not,
 within 5 s of `port.json` naming another port, and the next event starts a helper there. A stopped Claude Desktop session keeps its key
 until it is archived or deleted, so the helper keeps running after Claude Desktop quits: the key must keep

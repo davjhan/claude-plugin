@@ -15,6 +15,8 @@
 import { createComposing } from "../compose/composing.mjs";
 import { Device } from "../device/device.mjs";
 import { listen } from "../shared/helper-connection.mjs";
+import { sessionsFile } from "../shared/locations.mjs";
+import { readPrivate, writePrivate } from "../shared/private-files.mjs";
 import { addressFor, helperAddress, isValidPort } from "../shared/helper-port.mjs";
 import { Sessions } from "../sessions/sessions.mjs";
 import { createListening } from "../voice/listening.mjs";
@@ -47,10 +49,23 @@ export async function runHelper(port, source) {
   };
 
   const sessions = new Sessions();
+  // The list the last helper saved. An unreadable file just starts an empty list.
+  sessions.restore(await readPrivate(sessionsFile).catch(() => null));
+  sessions.prune();
+  // Saved whenever the lights are redrawn, which follows every change, but written only when it changed.
+  let savedSessions = JSON.stringify(sessions.snapshot());
+  const saveSessions = () => {
+    const snapshot = sessions.snapshot();
+    const text = JSON.stringify(snapshot);
+    if (text === savedSessions || stopped) return;
+    savedSessions = text;
+    void writePrivate(sessionsFile, snapshot).catch(() => {});
+  };
   // The device is created below; lights only call render once something changes.
   // A light write that failed (Input timing out, say) is tried again shortly, not only on the next change.
   let retryTimer = null;
   const lights = createLights(async () => {
+    saveSessions();
     // A muted call keeps recording, but Claude no longer hears it, so the Microphone light goes off.
     await device.render(sessions.slots(), sessions.selectedId, listening.listening && !keys.muted, composing.ready);
     if (!device.lightingFailure || retryTimer || stopped) return;

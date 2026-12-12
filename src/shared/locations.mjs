@@ -21,6 +21,9 @@ export const directory = dataDirectory();
 // Pairing credentials, the chosen device, and which layers and first-run setups are done.
 export const settingsFile = join(directory, "settings.json");
 
+// The helper's session list, so a restarted helper keeps the Agent Keys.
+export const sessionsFile = join(directory, "sessions.json");
+
 // Written by the running helper: its pid, the token every command must send, and its port.
 export const runtimeFile = join(directory, "runtime.json");
 

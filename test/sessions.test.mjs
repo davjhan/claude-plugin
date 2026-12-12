@@ -312,3 +312,33 @@ test("Claude Desktop sessions open through its links and then come to the front"
     return true;
   });
 });
+
+test("the session list survives a helper restart through snapshot and restore", () => {
+  const sessions = new Sessions();
+  sessions.receive(event("SessionStart", "session-1"));
+  sessions.receive(event("UserPromptSubmit", "session-2", { ...owner, pid: 101, tty: "ttys008" }));
+  sessions.markSeen("session-1");
+  const saved = JSON.parse(JSON.stringify(sessions.snapshot()));
+
+  const restarted = new Sessions();
+  assert.equal(restarted.restore(saved), true);
+  assert.deepEqual(restarted.status(), sessions.status());
+  assert.equal(restarted.selectedId, "session-2");
+  // Events keep working on restored sessions.
+  assert.equal(restarted.receive(event("Stop", "session-1", owner, 200)), true);
+  assert.equal(restarted.items.get("session-1").state, "complete");
+});
+
+test("restore skips malformed records and a selection that is not in the list", () => {
+  const sessions = new Sessions();
+  sessions.receive(event("SessionStart", "session-1"));
+  const saved = JSON.parse(JSON.stringify(sessions.snapshot()));
+  saved.items.push({ id: "../bad", owner: { pid: 5 } }, null, "text");
+  saved.selectedId = "gone";
+  const restarted = new Sessions();
+  restarted.restore(saved);
+  assert.deepEqual([...restarted.items.keys()], ["session-1"]);
+  assert.equal(restarted.selectedId, null);
+  assert.equal(new Sessions().restore(null), false);
+  assert.equal(new Sessions().restore({ items: "nope" }), false);
+});
