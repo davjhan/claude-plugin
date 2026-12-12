@@ -1,11 +1,10 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { createFreeKeys } from "../src/helper/free-keys.mjs";
+import { createFreeKeys, OPEN_OR_CLOSE } from "../src/helper/free-keys.mjs";
 
 function setup({ slots = [null] } = {}) {
   let reads = 0;
   let refreshed = 0;
-  let clock = 0;
   const freeKeys = createFreeKeys({
     sessions: { slots: () => slots, addDesktopSessions: () => true },
     lights: { refresh: () => { refreshed += 1; } },
@@ -13,33 +12,25 @@ function setup({ slots = [null] } = {}) {
       reads += 1;
       return [];
     },
-    now: () => clock,
   });
-  return { freeKeys, reads: () => reads, refreshed: () => refreshed, tick: (ms) => { clock += ms; } };
+  return { freeKeys, reads: () => reads, refreshed: () => refreshed };
 }
 
-test("free keys read Claude Desktop's records at most once every 30 seconds", async () => {
-  const { freeKeys, reads, refreshed, tick } = setup();
-  await freeKeys.fill();
+test("free keys read Claude Desktop's records and refresh the lights when sessions were added", async () => {
+  const { freeKeys, reads, refreshed } = setup();
   await freeKeys.fill();
   assert.equal(reads(), 1);
   assert.equal(refreshed(), 1);
-  tick(30000);
-  await freeKeys.fill();
-  assert.equal(reads(), 2);
-});
-
-test("a freed key reads the records again straight away", async () => {
-  const { freeKeys, reads } = setup();
-  await freeKeys.fill();
-  await freeKeys.fill({ now: true });
-  assert.equal(reads(), 2);
 });
 
 test("full keys never read the records", async () => {
   const { freeKeys, reads } = setup({ slots: [{ id: "a" }] });
-  await freeKeys.fill({ now: true });
+  await freeKeys.fill();
   assert.equal(reads(), 0);
+});
+
+test("only session starts and ends read the records", () => {
+  assert.deepEqual([...OPEN_OR_CLOSE], ["SessionStart", "SessionEnd"]);
 });
 
 // The session in front (selected) keeps its key lit: white once its state has been seen.

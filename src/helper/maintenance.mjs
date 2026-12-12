@@ -26,7 +26,7 @@ export function startMaintenance({ sessions, device, lights, lastActivity, portC
       if (await sessions.releaseArchived()) {
         lights.refresh();
         // The archived session's key is free for the next open one.
-        void freeKeys?.fill({ now: true });
+        void freeKeys?.fill();
       }
     } catch {
       // Claude Desktop's session files can be unreadable for a moment; the next check tries again.

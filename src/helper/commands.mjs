@@ -8,6 +8,7 @@
 //   stop       shut the helper down                           from scripts/worklouder port
 // ("ping" is answered by helper-connection.mjs itself.)
 import { appOf } from "../sessions/apps.mjs";
+import { OPEN_OR_CLOSE } from "./free-keys.mjs";
 
 // First-run setup opens on a session's first event, and offers the layer for the session's app.
 // A session that shows lights only runs in a terminal, so it gets the CLI layer.
@@ -26,8 +27,8 @@ export function createCommands({
     switch (command) {
       case "event": {
         if (sessions.receive(data)) lights.refresh();
-        // A hook event can mean a Claude Desktop session opened, so a free key may now have one.
-        void freeKeys?.fill();
+        // A session that starts or ends can change which sessions belong on free keys.
+        if (OPEN_OR_CLOSE.has(data?.event)) void freeKeys?.fill();
         const { layer, firstEvent } = setupFor(data);
         if (data?.event !== firstEvent) return { setupUrl: null };
         // null once first-run setup has been shown for that layer type.

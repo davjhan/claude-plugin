@@ -132,7 +132,7 @@ export async function runHelper(port, source) {
     device, status, layers, setupPage, onActivity, origin: address.origin,
   });
   const freeKeys = createFreeKeys({ sessions, lights });
-  void freeKeys.fill({ now: true });
+  void freeKeys.fill();
   const handleCommand = createCommands({
     sessions, device, lights, layers, setupServer, status, onActivity, isStopped, stop, freeKeys,
   });
