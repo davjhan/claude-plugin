@@ -9,7 +9,9 @@ function session(id, app = "terminal") {
 
 // Three sessions on keys 1–3; the second shows lights only, so the joystick skips it.
 // hasText says whether Claude Desktop's message box has text: true, false, or null when unknown.
-function setup({ hasText = null } = {}) {
+// listening says whether Claude is listening to the microphone. muteButton is the call button
+// Claude Desktop shows, "Mute" or "Unmute", or null when no call is open.
+function setup({ hasText = null, listening = false, muteButton = null } = {}) {
   const slots = [session("s1"), session("s2", null), session("s3"), null, null, null];
   const items = new Map(slots.filter(Boolean).map((item) => [item.id, item]));
   const seen = [];
@@ -18,6 +20,8 @@ function setup({ hasText = null } = {}) {
   const opened = [];
   const dictated = [];
   const approvals = [];
+  const mutePresses = [];
+  const call = { muteButton, listening };
   const reports = [];
   const keys = createKeys({
     sessions,
@@ -36,12 +40,19 @@ function setup({ hasText = null } = {}) {
       return "Sent Cmd+D for dictation.";
     },
     hasText: () => hasText,
+    isListening: () => call.listening,
+    pressMute: async () => {
+      mutePresses.push(call.muteButton);
+      const pressed = call.muteButton;
+      if (pressed) call.muteButton = pressed === "Mute" ? "Unmute" : "Mute";
+      return pressed;
+    },
     approve: async (waiting) => {
       approvals.push(waiting);
       return waiting ? "approve" : "send";
     },
   });
-  return { keys, sessions, focused, opened, dictated, approvals, reports, seen };
+  return { keys, sessions, focused, opened, dictated, approvals, reports, seen, mutePresses, call };
 }
 
 async function press(keys, identifier) {
@@ -120,6 +131,49 @@ test("the Microphone key sends dictation once per press without changing the sel
   assert.deepEqual(focused, []);
   assert.equal(sessions.selectedId, "s3");
   assert.equal(reports.at(-1), "Sent Cmd+D for dictation.");
+});
+
+test("during a Claude Desktop call the Microphone key mutes, then unmutes", async () => {
+  const { keys, dictated, mutePresses, reports } = setup({ listening: true, muteButton: "Mute" });
+  await press(keys, "claude.voice");
+  assert.equal(keys.muted, true);
+  assert.equal(reports.at(-1), "Muted the Claude Desktop call.");
+  await press(keys, "claude.voice");
+  assert.equal(keys.muted, false);
+  assert.equal(reports.at(-1), "Unmuted the Claude Desktop call.");
+  assert.deepEqual(mutePresses, ["Mute", "Unmute"]);
+  assert.deepEqual(dictated, []);
+});
+
+test("without a call the Microphone key dictates, and doesn't look for a call when nothing listens", async () => {
+  const quiet = setup();
+  await press(quiet.keys, "claude.voice");
+  assert.deepEqual(quiet.mutePresses, []);
+  assert.deepEqual(quiet.dictated, [null]);
+  // Dictating: Claude listens but shows no call, so the key stops dictation.
+  const dictating = setup({ listening: true });
+  await press(dictating.keys, "claude.voice");
+  assert.deepEqual(dictating.mutePresses, [null]);
+  assert.deepEqual(dictating.dictated, [null]);
+  assert.equal(dictating.keys.muted, false);
+});
+
+test("a muted call is unmuted even when muting stopped the recording", async () => {
+  const { keys, call, mutePresses } = setup({ listening: true, muteButton: "Mute" });
+  await press(keys, "claude.voice");
+  assert.equal(keys.muted, true);
+  // keys.muted keeps the key looking for the call while Claude no longer listens.
+  call.listening = false;
+  await press(keys, "claude.voice");
+  assert.deepEqual(mutePresses, ["Mute", "Unmute"]);
+  assert.equal(keys.muted, false);
+});
+
+test("muted is forgotten when Claude starts listening again", async () => {
+  const { keys } = setup({ listening: true, muteButton: "Mute" });
+  await press(keys, "claude.voice");
+  keys.listeningStarted();
+  assert.equal(keys.muted, false);
 });
 
 test("a session a key brings forward is marked seen, and one that fails to come forward isn't", async () => {

@@ -63,7 +63,7 @@ Code sessions in the Claude desktop app light their Agent Keys like terminal ses
 | /ship | Types `/ship`, to run a ship skill in the message box. |
 | New Chat | Opens a new Code session in the selected session's project folder. Claude Desktop may ask you to confirm the folder. A session started without a project opens the new-session page without one. |
 | Approve | Cmd+Enter approves a permission prompt or question. |
-| Microphone (Voice Mode) | Cmd+D starts or stops dictation. Both of the key's lights go red while Claude listens to the microphone. It's the bottom-left key, which is double width on the Creator Micro V2 Pro. |
+| Microphone (Voice Mode) | On a Claude Desktop voice call, mutes or unmutes the call by pressing its Mute button. Otherwise Cmd+D starts or stops dictation. Both of the key's lights go red while Claude listens to the microphone, and go dark while the call is muted. It's the bottom-left key, which is double width on the Creator Micro V2 Pro. |
 | Submit | Sends what you typed in the message box (Enter). With nothing typed, or when the session is waiting on a prompt, it approves the prompt instead (Cmd+Enter). The key goes green while Claude Desktop is in front, its message box has the keyboard focus, and there's text in it to send; it's dark otherwise. |
 | Encoder | Turning one way goes to the previous session, turning the other way sends Down, and pressing sends Enter. |
 | Joystick | Page Up, Page Down, Previous Session and Next Session. |

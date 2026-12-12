@@ -1,10 +1,12 @@
 // What happens when a Claude key on the device is pressed: an Agent Key brings its session forward,
 // the joystick moves to the next or previous session, and New Chat opens a session next to the
-// selected one. On the Claude-Desktop layer, Microphone sends Cmd+D for dictation, and Submit (or
+// selected one. On the Claude-Desktop layer, Microphone mutes or unmutes a Claude Desktop call, or
+// otherwise sends Cmd+D for dictation, and Submit (or
 // Approve / Send from older layers) approves a waiting prompt or sends the message box. Other keys in
 // the layer are plain keystrokes that Input sends itself.
 import { appOf } from "../sessions/apps.mjs";
 import { focusSession, newSession } from "../sessions/open-session.mjs";
+import { pressCallMute } from "../voice/call-mute.mjs";
 import { approveOrSend, toggleDictation } from "./keystrokes.mjs";
 
 const AGENT_KEY = /^claude\.agent\.([1-6])$/;
@@ -26,11 +28,14 @@ function isClaudeKey(identifier) {
 // sessions: the Sessions list.  refresh(): redraws the lights.  report(message): the last action, for status.
 // onActivity(): keeps the helper from shutting down.  isStopped(): true once the helper is stopping.
 // hasText(): whether Claude Desktop's message box has text to send: true, false, or null when unknown.
-// focus and openNew bring a session forward and open a new one, dictate sends Cmd+D, and approve
-// sends Cmd+Enter or Enter; tests replace them.
+// isListening(): whether Claude is listening to the microphone.
+// focus and openNew bring a session forward and open a new one, dictate sends Cmd+D, pressMute presses
+// a Claude Desktop call's Mute or Unmute button and returns which, and approve sends Cmd+Enter or
+// Enter; tests replace them.
 export function createKeys({
-  sessions, refresh, report, onActivity, isStopped, hasText = () => null,
-  focus = focusSession, openNew = newSession, dictate = toggleDictation, approve = approveOrSend,
+  sessions, refresh, report, onActivity, isStopped, hasText = () => null, isListening = () => false,
+  focus = focusSession, openNew = newSession, dictate = toggleDictation, pressMute = pressCallMute,
+  approve = approveOrSend,
 }) {
   const down = new Set();
   // The last few keys Input reported, with what each did, for status.
@@ -38,6 +43,9 @@ export function createKeys({
   const releasedAt = new Map();
   const queue = [];
   let running = false;
+  // Whether the Microphone key last muted a Claude Desktop call. The key's red light stays off while
+  // it is true.
+  let muted = false;
 
   // A key counts once: on release after a press, or on a click Input sends without a press.
   function countsAsPress(identifier, action) {
@@ -81,10 +89,25 @@ export function createKeys({
     return hasText() === false;
   }
 
+  // A call is only looked for while Claude listens, or after muting one, since muting may stop the
+  // recording. Claude Desktop has no mute shortcut, so the call's button is pressed. Without a call,
+  // the key dictates. The red light follows the microphone itself (voice/listening.mjs).
+  async function microphone() {
+    if (isListening() || muted) {
+      const pressed = await pressMute();
+      if (pressed) {
+        muted = pressed === "Mute";
+        refresh();
+        return muted ? "Muted the Claude Desktop call." : "Unmuted the Claude Desktop call.";
+      }
+      muted = false;
+    }
+    return dictate();
+  }
+
   // Runs one key and returns the message status shows for it.
   async function runKey(identifier) {
-    // The light follows the microphone itself (voice/listening.mjs), not this key.
-    if (identifier === VOICE_KEY) return dictate();
+    if (identifier === VOICE_KEY) return microphone();
     if (identifier === SUBMIT_KEY || identifier === APPROVE_KEY) return approve(shouldApprove());
     if (identifier === NEW_CHAT_KEY) {
       const selected = sessions.items.get(sessions.selectedId) ?? sessions.slots()[0];
@@ -145,6 +168,13 @@ export function createKeys({
   return {
     handle,
     reset,
+    get muted() {
+      return muted;
+    },
+    // A recording that starts again is a new call or dictation, so an old mute no longer applies.
+    listeningStarted() {
+      muted = false;
+    },
     get recent() {
       return recent.map((entry) => ({ ...entry }));
     },

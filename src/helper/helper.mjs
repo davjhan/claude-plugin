@@ -51,14 +51,20 @@ export async function runHelper(port, source) {
   // A light write that failed (Input timing out, say) is tried again shortly, not only on the next change.
   let retryTimer = null;
   const lights = createLights(async () => {
-    await device.render(sessions.slots(), sessions.selectedId, listening.listening, composing.ready);
+    // A muted call keeps recording, but Claude no longer hears it, so the Microphone light goes off.
+    await device.render(sessions.slots(), sessions.selectedId, listening.listening && !keys.muted, composing.ready);
     if (!device.lightingFailure || retryTimer || stopped) return;
     retryTimer = setTimeout(() => {
       retryTimer = null;
       lights.refresh();
     }, 3000);
   });
-  const listening = createListening({ onChange: () => lights.refresh() });
+  const listening = createListening({
+    onChange: (value) => {
+      if (value) keys.listeningStarted();
+      lights.refresh();
+    },
+  });
   const composing = createComposing({ onChange: () => lights.refresh() });
   const keys = createKeys({
     sessions,
@@ -70,6 +76,7 @@ export async function runHelper(port, source) {
     isStopped,
     // Unknown while the message box watch has failed, so Submit doesn't keep approving.
     hasText: () => (composing.error ? null : composing.ready),
+    isListening: () => listening.listening,
   });
   const device = new Device({
     onChange: () => {

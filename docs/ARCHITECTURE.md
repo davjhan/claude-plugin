@@ -126,6 +126,8 @@ src/
   voice/
     listening.mjs           macOS: whether Claude is recording from a microphone, for the Microphone key's light
     probe.jxa.js            the osascript script that lists the processes recording from a microphone
+    call-mute.mjs           macOS: mutes or unmutes a Claude Desktop call for the Microphone key
+    call-mute.jxa.js        the osascript script that presses the call's Mute or Unmute button
 
   shared/
     locations.mjs           the data folder, its files, and the helper's default port
