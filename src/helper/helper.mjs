@@ -11,6 +11,8 @@
 //   commands      ./commands.mjs             answers hooks and CLI commands
 //   maintenance   ./maintenance.mjs          clean-up every few seconds and idle shutdown
 //   listening     ../voice/listening.mjs     whether Claude is listening, for the Microphone key's light
+//   composing     ../compose/composing.mjs   whether the message box has text to send, for Submit's light
+import { createComposing } from "../compose/composing.mjs";
 import { Device } from "../device/device.mjs";
 import { listen } from "../shared/helper-connection.mjs";
 import { addressFor, helperAddress, isValidPort } from "../shared/helper-port.mjs";
@@ -49,7 +51,7 @@ export async function runHelper(port, source) {
   // A light write that failed (Input timing out, say) is tried again shortly, not only on the next change.
   let retryTimer = null;
   const lights = createLights(async () => {
-    await device.render(sessions.slots(), sessions.selectedId, listening.listening);
+    await device.render(sessions.slots(), sessions.selectedId, listening.listening, composing.ready);
     if (!device.lightingFailure || retryTimer || stopped) return;
     retryTimer = setTimeout(() => {
       retryTimer = null;
@@ -57,6 +59,7 @@ export async function runHelper(port, source) {
     }, 3000);
   });
   const listening = createListening({ onChange: () => lights.refresh() });
+  const composing = createComposing({ onChange: () => lights.refresh() });
   const keys = createKeys({
     sessions,
     refresh: lights.refresh,
@@ -91,6 +94,7 @@ export async function runHelper(port, source) {
     lastAction,
     listening: listening.listening,
     listeningError: listening.error,
+    composeError: composing.error,
     microphoneKey: device.voiceKeyFound,
     listeningKeys: device.listeningKeysFound,
     activeLayer: device.activeLayer,
@@ -128,6 +132,7 @@ export async function runHelper(port, source) {
     stopped = true;
     maintenance.stop();
     listening.stop();
+    composing.stop();
     clearTimeout(retryTimer);
     lights.stop();
     server.close();
@@ -138,4 +143,5 @@ export async function runHelper(port, source) {
   process.on("SIGINT", () => void stop());
   device.connect();
   listening.start();
+  composing.start();
 }

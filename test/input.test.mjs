@@ -75,7 +75,7 @@ test("InputKit pairing, per-key lighting, layer confirmation and reconnection", 
   await device.render(slots, "session");
   await device.render(slots, "session");
   const lighting = calls.filter(({ method }) => method === "setKeyLighting");
-  assert.equal(lighting.length, 8);
+  assert.equal(lighting.length, 9);
   // The Microphone and Approve / Send keys are dark while Claude isn't listening.
   assert.deepEqual(lighting[0].params, {
     deviceId: 1, identifier: "claude.voice", isRegex: false,
@@ -83,14 +83,17 @@ test("InputKit pairing, per-key lighting, layer confirmation and reconnection", 
   });
   assert.equal(lighting[1].params.identifier, "claude.approve");
   assert.equal(lighting[1].params.brightness, 0);
-  assert.deepEqual(lighting[2].params, {
+  // Submit is dark while the message box has nothing to send.
+  assert.equal(lighting[2].params.identifier, "claude.submit");
+  assert.equal(lighting[2].params.brightness, 0);
+  assert.deepEqual(lighting[3].params, {
     deviceId: 1, identifier: "claude.agent.1", isRegex: false,
     color: 0x2864ff, brightness: 0.8, effect: 6, speed: 0.35,
   });
-  assert.equal(lighting[7].params.brightness, 0);
+  assert.equal(lighting[8].params.brightness, 0);
   // Listening lights only the Microphone and Approve / Send keys; the Agent Keys are already current.
   await device.render(slots, "session", true);
-  const listening = calls.filter(({ method }) => method === "setKeyLighting").slice(8);
+  const listening = calls.filter(({ method }) => method === "setKeyLighting").slice(9);
   assert.deepEqual(listening.map(({ params }) => [params.identifier, params.color, params.brightness]), [
     ["claude.voice", 0xff2020, 0.8],
     ["claude.approve", 0xff2020, 0.8],
@@ -106,9 +109,9 @@ test("InputKit pairing, per-key lighting, layer confirmation and reconnection", 
   assert.deepEqual(device.listeningKeysFound, { "claude.voice": false, "claude.approve": true });
   // Input numbers layers from one; the mock device reports layer 1 of the first profile.
   assert.deepEqual(device.activeLayer, { profile: 1, layer: 1 });
-  assert.equal(calls.filter(({ method }) => method === "setKeyLighting").length, 12);
+  assert.equal(calls.filter(({ method }) => method === "setKeyLighting").length, 13);
   await device.render(slots, "session", false);
-  assert.equal(calls.filter(({ method }) => method === "setKeyLighting").length, 12);
+  assert.equal(calls.filter(({ method }) => method === "setKeyLighting").length, 13);
   const target = device.layerTarget;
   const layer = JSON.parse(await readFile(new URL("../resources/claude-cli-layer.json", import.meta.url), "utf8"));
   await assert.rejects(device.addLayer({ ...target, profileIndex: 1 }, layer, "cli"), /profile changed/);

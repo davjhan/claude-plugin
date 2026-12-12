@@ -46,6 +46,7 @@ export function printStatus(status) {
     console.log(`Microphone: ${status.listening ? "Claude is listening" : "not listening"}`);
   }
   if (status.listeningError) console.log(status.listeningError);
+  if (status.composeError) console.log(status.composeError);
   if (status.microphoneKey === false) {
     console.log("No layer in this profile has the lit Microphone key. Add the Claude-Desktop layer again in /worklouder:setup, select it on the device, and remove the old copy in Input.");
   }

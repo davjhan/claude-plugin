@@ -55,6 +55,8 @@ before(async () => {
   process.env.WORKLOUDER_STATE_DIR = temporary;
   deadInputPort = await freePort();
   process.env.WORKLOUDER_INPUT_PORT = String(deadInputPort);
+  // Helpers started here must not read Claude Desktop's message box through Accessibility.
+  process.env.WORKLOUDER_COMPOSE_WATCH = "off";
   // Each test file runs in its own process, so these modules see the temporary folder.
   local = {
     ...await import("../src/shared/locations.mjs"),
@@ -67,6 +69,7 @@ after(async () => {
   await rm(temporary, { recursive: true, force: true });
   delete process.env.WORKLOUDER_STATE_DIR;
   delete process.env.WORKLOUDER_INPUT_PORT;
+  delete process.env.WORKLOUDER_COMPOSE_WATCH;
 });
 
 test("port.json overrides the hashed default and an invalid file is an error, not a fallback", async () => {

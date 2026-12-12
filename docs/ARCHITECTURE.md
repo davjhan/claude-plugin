@@ -119,6 +119,10 @@ src/
 
   device/device.mjs         the Input connection: pairing, device choice, lights, layers, key presses
 
+  compose/
+    composing.mjs           macOS: whether Claude Desktop's message box has text to send, for Submit's light
+    compose.jxa.js          the osascript script that reads the focused message box through Accessibility
+
   voice/
     listening.mjs           macOS: whether Claude is recording from a microphone, for the Microphone key's light
     probe.jxa.js            the osascript script that lists the processes recording from a microphone
@@ -185,6 +189,17 @@ Submit is the `claude.submit` Smart Action, which the helper answers with Enter.
 keeps a plain Space for `/voice`: its hold mode works from the terminal's key repeat, which a helper
 can't reproduce, so that layer has no light. A layer without `claude.voice` answers -32009, which the
 helper ignores for this key.
+
+## The Submit key's light
+
+Claude Desktop tells plugins nothing about its message box, so `compose/composing.mjs` starts
+`osascript -l JavaScript compose/compose.jxa.js` when the helper starts. Every 0.5 s the script checks
+which app is in front (NSWorkspace, no Apple event). Only while that is Claude Desktop does it ask
+System Events for Claude's focused element, and only when that is the `AXTextArea` described as
+"Prompt" with text left after trimming (an empty one holds a single line break) does it count. It
+prints `1` or `0` when that changes, never the text. `device.render` lights `claude.submit` green
+while it is `1`. Reading needs Accessibility for the app the helper runs under; without it the script
+exits, and status shows why after the restarts run out.
 
 ## Where state lives
 
@@ -255,6 +270,7 @@ Each of these is outside the plugin's control. If one changes, this is what happ
 | Claude Desktop's keyboard shortcuts (Cmd+Shift+I, Cmd+Shift+D) | `resources/claude-desktop-layer.json` | Those keys on the Claude-Desktop layer stop working. |
 | Input reports a release and then a click for one press | `helper/keys.mjs` | A key could act twice, or not at all. |
 | CoreAudio's process objects report `IsRunningInput` (macOS 14.2+), and JXA can call `AudioObjectGetPropertyData` through `ObjC.bindFunction` | `voice/probe.jxa.js` | The Microphone key stays dark; status shows why the microphone watch stopped. |
+| Claude Desktop's message box is the focused `AXTextArea` described as "Prompt", and an empty one holds a single line break | `compose/compose.jxa.js` | The Submit key stays dark while there is text to send, or stays green on an empty box. |
 | Claude Desktop records from processes inside `Claude.app`, and the CLI runs as `claude` or `…/claude/versions/<version>` | `voice/listening.mjs` (`isClaudeProcess`) | The Microphone key stays dark while that app records. A CLI started through `node` (an npm install) isn't recognised. |
 | Cmd+D toggles dictation in Claude Desktop, and System Events may send it (Accessibility) | `helper/keystrokes.mjs` | The Microphone key reports the error; the light still follows the microphone. |
 | Cmd+Enter approves a Claude Desktop permission prompt, plain Enter sends the message box and does nothing on a prompt, and the selected session is the one in front | `helper/keys.mjs`, `helper/keystrokes.mjs` | Approve / Send sends the other keystroke: Enter does nothing on a prompt, and Cmd+Enter in the message box does whatever Claude Desktop does with it. |

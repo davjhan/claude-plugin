@@ -12,6 +12,10 @@ const COLORS = { idle: 0xffffff, working: 0x2864ff, waiting: 0xffb020, complete:
 const VOICE_KEY = "claude.voice";
 const LISTENING_KEYS = [VOICE_KEY, "claude.approve"];
 const LISTENING_COLOR = 0xff2020;
+// The Submit key (Claude-Desktop layer): green while Claude Desktop's focused message box has text to
+// send, dark otherwise.
+const SUBMIT_KEY = "claude.submit";
+const READY_COLOR = 0x26cc62;
 const SUPPORTED = new Set(["codex_micro", "creator_micro_v2", "creator_micro_v2_base", "creator_micro_v2_pro"]);
 // Input's error when the active layer has no claude.agent.* keys, so their lights can't be set.
 const MISSING_KEYS_ERROR = -32009;
@@ -35,9 +39,10 @@ function keyLight(slot, selectedId) {
   return { color: COLORS[slot.state] ?? 0, brightness: 0.8, effect };
 }
 
-function voiceLight(listening) {
-  if (!listening) return { color: 0, brightness: 0, effect: 1 };
-  return { color: LISTENING_COLOR, brightness: 0.8, effect: 1 };
+// A solid light in color while on is true, dark otherwise.
+function solidLight(on, color) {
+  if (!on) return { color: 0, brightness: 0, effect: 1 };
+  return { color, brightness: 0.8, effect: 1 };
 }
 
 export class Device {
@@ -301,13 +306,14 @@ export class Device {
   }
 
   // listening: whether Claude is listening to the microphone, for the Microphone key.
-  async render(slots, selectedId, listening = false) {
+  // readyToSubmit: whether Claude Desktop's focused message box has text to send, for the Submit key.
+  async render(slots, selectedId, listening = false, readyToSubmit = false) {
     const input = this.input;
     const deviceId = this.selected?.id;
     const revision = this.revision;
     if (this.state !== "connected" || !deviceId || this.writing) return;
-    // The listening keys first, so they change at once when dictation starts or stops.
-    if (!await this.renderVoice(input, deviceId, revision, listening)) return;
+    // The control keys first, so they change at once when dictation starts or typing begins.
+    if (!await this.renderControlKeys(input, deviceId, revision, listening, readyToSubmit)) return;
     for (let index = 0; index < slots.length; index++) {
       if (this.revision !== revision || this.state !== "connected" || this.writing) return;
       const { color, brightness, effect } = keyLight(slots[index], selectedId);
@@ -350,16 +356,18 @@ export class Device {
     this.lightingFailure = null;
   }
 
-  // Lights each listening key; returns false when the lights should not be written further this time.
-  async renderVoice(input, deviceId, revision, listening) {
+  // Lights the listening keys and the Submit key; returns false when the lights should not be written
+  // further this time.
+  async renderControlKeys(input, deviceId, revision, listening, readyToSubmit) {
     for (const identifier of LISTENING_KEYS) {
-      if (!await this.renderListeningKey(input, deviceId, revision, listening, identifier)) return false;
+      const light = solidLight(listening, LISTENING_COLOR);
+      if (!await this.renderControlKey(input, deviceId, revision, light, identifier)) return false;
     }
-    return true;
+    return this.renderControlKey(input, deviceId, revision, solidLight(readyToSubmit, READY_COLOR), SUBMIT_KEY);
   }
 
-  async renderListeningKey(input, deviceId, revision, listening, identifier) {
-    const { color, brightness, effect } = voiceLight(listening);
+  async renderControlKey(input, deviceId, revision, light, identifier) {
+    const { color, brightness, effect } = light;
     const signature = `${color}:${brightness}:${effect}`;
     if (this.applied.get(identifier) === signature) return true;
     let found = true;
@@ -369,7 +377,7 @@ export class Device {
       });
     } catch (error) {
       if (this.revision !== revision) return false;
-      // The Claude-CLI layer, and older Claude-Desktop layers, may have neither key.
+      // The Claude-CLI layer, and older Claude-Desktop layers, may lack these keys.
       // That is not the Agent Keys' MISSING_KEYS error, so status says nothing about it.
       if (error.code !== MISSING_KEYS_ERROR) {
         // Left unapplied so the next render tries again, and the Agent Keys are still lit now.
@@ -380,7 +388,9 @@ export class Device {
     }
     if (this.revision === revision) this.lightingWorked(identifier);
     if (identifier === VOICE_KEY) this.voiceKeyFound = found;
-    this.listeningKeysFound = { ...this.listeningKeysFound, [identifier]: found };
+    if (LISTENING_KEYS.includes(identifier)) {
+      this.listeningKeysFound = { ...this.listeningKeysFound, [identifier]: found };
+    }
     if (this.revision === revision) this.applied.set(identifier, signature);
     return this.revision === revision;
   }

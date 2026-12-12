@@ -64,7 +64,7 @@ Code sessions in the Claude desktop app light their Agent Keys like terminal ses
 | New Chat | Opens a new Code session in the selected session's project folder. Claude Desktop may ask you to confirm the folder. A session started without a project opens the new-session page without one. |
 | Approve | Cmd+Enter approves a permission prompt or question. |
 | Microphone (Voice Mode) | Cmd+D starts or stops dictation. Both of the key's lights go red while Claude listens to the microphone. It's the bottom-left key, which is double width on the Creator Micro V2 Pro. |
-| Submit | Enter sends what you typed in the message box. |
+| Submit | Enter sends what you typed in the message box. The key goes green while Claude Desktop is in front, its message box has the keyboard focus, and there's text in it to send; it's dark otherwise. |
 | Encoder | Turning one way goes to the previous session, turning the other way sends Down, and pressing sends Enter. |
 | Joystick | Page Up, Page Down, Previous Session and Next Session. |
 
@@ -72,7 +72,7 @@ The layer is laid out for a Creator Micro V2 Pro.
 
 The Microphone key lights red whenever Claude is listening: dictating in Claude Desktop, on a Claude Desktop voice call, or recording `/voice` in the Claude Code CLI. The light follows macOS, which reports the apps recording from a microphone, so it goes off however the recording ends, including Escape or the app's own button. Another app using the microphone doesn't light it. To light it, Input needs the key to be a plugin key rather than a plain Cmd+D, so the plugin sends Cmd+D itself, to the app in front. Submit is a plugin key too, and the plugin sends its Enter. The light needs macOS 14.2 or later.
 
-The Microphone and Submit keys send their keystrokes through System Events, so the first press may need **Accessibility** permission: allow the app Claude Code runs in (Claude, or your terminal) in **System Settings → Privacy & Security → Accessibility**. An older Claude-Desktop layer may light only one half of the Microphone key, or none of it; add the layer again in `/worklouder:setup` and remove the old copy in Input.
+The Microphone and Submit keys send their keystrokes through System Events, and Submit's light reads the message box through Accessibility, so they may need **Accessibility** permission: allow the app Claude Code runs in (Claude, or your terminal) in **System Settings → Privacy & Security → Accessibility**. An older Claude-Desktop layer may light only one half of the Microphone key, or none of it; add the layer again in `/worklouder:setup` and remove the old copy in Input.
 
 ## Supported terminals and limitations
 
