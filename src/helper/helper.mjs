@@ -21,6 +21,7 @@ import { addressFor, helperAddress, isValidPort } from "../shared/helper-port.mj
 import { Sessions } from "../sessions/sessions.mjs";
 import { createListening } from "../voice/listening.mjs";
 import { createCommands } from "./commands.mjs";
+import { createFreeKeys } from "./free-keys.mjs";
 import { createKeys } from "./keys.mjs";
 import { createLights } from "./lights.mjs";
 import { startMaintenance } from "./maintenance.mjs";
@@ -130,8 +131,10 @@ export async function runHelper(port, source) {
   const setupServer = createSetupServer({
     device, status, layers, setupPage, onActivity, origin: address.origin,
   });
+  const freeKeys = createFreeKeys({ sessions, lights });
+  void freeKeys.fill({ now: true });
   const handleCommand = createCommands({
-    sessions, device, lights, layers, setupServer, status, onActivity, isStopped, stop,
+    sessions, device, lights, layers, setupServer, status, onActivity, isStopped, stop, freeKeys,
   });
   const server = await listen(address, handleCommand, setupServer.handle);
   // Another helper already holds the port.
@@ -149,7 +152,7 @@ export async function runHelper(port, source) {
   }
 
   const maintenance = startMaintenance({
-    sessions, device, lights, lastActivity: () => lastActivity, portChanged, stop,
+    sessions, device, lights, lastActivity: () => lastActivity, portChanged, stop, freeKeys,
   });
 
   async function stop() {

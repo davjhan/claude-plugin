@@ -249,6 +249,7 @@ export class Sessions {
       tty: session.owner.tty,
       app: session.app,
       stopped: Boolean(session.stoppedAt),
+      selected: session.id === this.selectedId,
       seen: Boolean(session.seen),
     }));
   }

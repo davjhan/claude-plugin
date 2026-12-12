@@ -18,7 +18,7 @@ function setupFor(event) {
 }
 
 export function createCommands({
-  sessions, device, lights, layers, setupServer, status, onActivity, isStopped, stop,
+  sessions, device, lights, layers, setupServer, status, onActivity, isStopped, stop, freeKeys,
 }) {
   return async function handleCommand(command, data) {
     if (isStopped()) throw new Error("The Work Louder helper is shutting down.");
@@ -26,6 +26,8 @@ export function createCommands({
     switch (command) {
       case "event": {
         if (sessions.receive(data)) lights.refresh();
+        // A hook event can mean a Claude Desktop session opened, so a free key may now have one.
+        void freeKeys?.fill();
         const { layer, firstEvent } = setupFor(data);
         if (data?.event !== firstEvent) return { setupUrl: null };
         // null once first-run setup has been shown for that layer type.

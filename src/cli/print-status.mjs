@@ -9,8 +9,10 @@ function describePlace(slot) {
   return app.describePlace(slot);
 }
 
-// A session opened since its last hook event shows its state, but its key is off.
+// A session opened since its last hook event shows its state, but its key is off, or white while
+// it's the selected session.
 function describeState(slot) {
+  if (slot.seen && slot.selected) return `${slot.state}, selected (key white)`;
   if (slot.seen) return `${slot.state}, seen (key off)`;
   return slot.state;
 }

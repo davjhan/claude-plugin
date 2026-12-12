@@ -186,7 +186,7 @@ test("desktop sessions take a key on their first prompt and keep it while the ap
   assert.equal(sessions.slots()[0].state, "complete");
   assert.equal(sessions.slots()[0].stoppedAt, 400);
   assert.deepEqual(sessions.status()[0], {
-    name: "project · desktop-", state: "complete", tty: null, app: "desktop", stopped: true, seen: false,
+    name: "project · desktop-", state: "complete", tty: null, app: "desktop", stopped: true, seen: false, selected: true,
   });
 
   // The app resumes the session in a new process: the key and its state stay.

@@ -5,6 +5,7 @@ import { InputClient } from "@worklouder/input-kit";
 import { settingsFile } from "../shared/locations.mjs";
 import { readPrivate, writePrivate } from "../shared/private-files.mjs";
 
+const SELECTED_COLOR = 0xffffff;
 const COLORS = { idle: 0xffffff, working: 0x2864ff, waiting: 0xffb020, complete: 0x26cc62, error: 0xff3030 };
 // The Microphone key (Claude-Desktop layer), and Approve / Send from older layers: solid red while
 // Claude listens, dark otherwise. The layer puts Microphone on both halves of the double-width key
@@ -32,8 +33,10 @@ function sameTarget(a, b) {
 }
 
 // The light for one Agent Key: the session state's colour, and a pulse for the selected session.
-// A session opened since its last hook event (seen) is off, like an empty key.
-function keyLight(slot, selectedId) {
+// A session opened since its last hook event (seen) is off, like an empty key, except the selected
+// session, the one in front, whose key stays solid white so it always shows where you are.
+export function keyLight(slot, selectedId) {
+  if (slot?.seen && slot.id === selectedId) return { color: SELECTED_COLOR, brightness: 0.8, effect: 1 };
   if (!slot || slot.seen) return { color: 0, brightness: 0, effect: 1 };
   let effect = 1;
   if (slot.id === selectedId) effect = 6;
