@@ -1,6 +1,6 @@
 {
   "name": "worklouder-claude-code-plugin",
-  "version": "1.4.3",
+  "version": "1.4.4",
   "private": true,
   "type": "module",
   "description": "Work Louder Input integration for Claude Code in terminals on macOS and Linux, and in Claude Desktop",
