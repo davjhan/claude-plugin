@@ -8,7 +8,7 @@ import { WebSocketServer } from "ws";
 
 // Input failing one light write, such as a timeout, must not leave the Agent Keys dark or keep the
 // error in status once a later write works.
-test("a failed listening-key write still lights the Agent Keys, and clears once a write works", async (t) => {
+test("a failed listening-key write still lights the Agent Keys, and clears once Input answers for that key", async (t) => {
   const temporary = await mkdtemp(join(tmpdir(), "worklouder-lighting-test-"));
   process.env.WORKLOUDER_STATE_DIR = temporary;
   const server = new WebSocketServer({ host: "127.0.0.1", port: 0 });
@@ -17,6 +17,7 @@ test("a failed listening-key write still lights the Agent Keys, and clears once 
   const { Device } = await import("../src/device/device.mjs");
   const lit = [];
   let failing = "claude.approve";
+  let failure = { code: -32000, message: "Device busy" };
   const replies = {
     requestAuthorization: { applicationId: "test-app", token: "test-token" },
     getDevices: [{ id: 1, deviceType: "creator_micro_v2_pro" }],
@@ -27,7 +28,7 @@ test("a failed listening-key write still lights the Agent Keys, and clears once 
     socket.on("message", (data) => {
       const call = JSON.parse(data);
       if (call.method === "setKeyLighting" && call.params.identifier === failing) {
-        socket.send(JSON.stringify({ jsonrpc: "2.0", id: call.id, error: { code: -32000, message: "Device busy" } }));
+        socket.send(JSON.stringify({ jsonrpc: "2.0", id: call.id, error: failure }));
         return;
       }
       if (call.method === "setKeyLighting") lit.push(call.params.identifier);
@@ -52,5 +53,13 @@ test("a failed listening-key write still lights the Agent Keys, and clears once 
   lit.length = 0;
   await device.render(slots, "session");
   assert.deepEqual(lit, ["claude.approve"]);
+  assert.equal(device.error, null);
+
+  // A key that failed and then answers "missing key" has been answered, so its failure goes too.
+  failing = "claude.approve";
+  await device.render(slots, "session", true);
+  assert.equal(device.error, "Device busy");
+  failure = { code: -32009, message: "No matching keys" };
+  await device.render(slots, "session", true);
   assert.equal(device.error, null);
 });

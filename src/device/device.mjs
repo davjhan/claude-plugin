@@ -365,7 +365,7 @@ export class Device {
       }
       found = false;
     }
-    if (found && this.revision === revision) this.lightingWorked(identifier);
+    if (this.revision === revision) this.lightingWorked(identifier);
     if (identifier === VOICE_KEY) this.voiceKeyFound = found;
     if (this.revision === revision) this.applied.set(identifier, signature);
     return this.revision === revision;
