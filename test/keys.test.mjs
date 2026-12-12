@@ -119,3 +119,16 @@ test("Approve / Send approves only when the selected session waits on a prompt",
   assert.equal(reports.at(-1), "approve");
   assert.deepEqual(focused, []);
 });
+
+test("the last five keys are kept with what each did, for status", async () => {
+  const { keys } = setup();
+  await press(keys, "claude.agent.3");
+  await press(keys, "claude.agent.5");
+  assert.deepEqual(keys.recent.map(({ identifier, result }) => [identifier, result]), [
+    ["claude.agent.3", "Selected ttys003 in Terminal."],
+    ["claude.agent.5", "No focusable Claude Code session is available."],
+  ]);
+  for (let index = 0; index < 5; index++) await press(keys, "claude.voice");
+  assert.equal(keys.recent.length, 5);
+  assert.ok(keys.recent.every(({ identifier }) => identifier === "claude.voice"));
+});

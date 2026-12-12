@@ -48,9 +48,13 @@ export class Device {
   revision = 0;
   refreshRevision = 0;
   instance = randomUUID();
-  // Whether the active layer has the Microphone key (claude.voice): true, false, or null before the
-  // first try. Status uses it to explain a Microphone key that never lights.
+  // Whether Input knows the Microphone key (claude.voice): true, false, or null before the first try.
+  // Input matches lighting against every layer of the active profile, so true means some layer has
+  // the key, not necessarily the active one; false means none does. Status uses it to explain a
+  // Microphone key that never lights.
   voiceKeyFound = null;
+  // The same for each listening key (claude.voice, claude.approve), by identifier.
+  listeningKeysFound = {};
   // Layer types whose first-run setup this helper has already opened.
   onboardingClaimed = new Set();
 
@@ -108,6 +112,14 @@ export class Device {
     if (this.settings.onboarded?.[kind]) return;
     const onboarded = { ...this.settings.onboarded, [kind]: true };
     await this.save({ onboarded });
+  }
+
+  // The selected device's active layer, one-based as Input numbers it, or null when unknown.
+  get activeLayer() {
+    const status = this.info.get(this.selected?.id)?.deviceStatus;
+    const layer = status?.selectedLayerIndex;
+    if (!Number.isSafeInteger(layer)) return null;
+    return { profile: (status.selectedProfileIndex ?? 0) + 1, layer };
   }
 
   get layersInstalled() {
@@ -367,6 +379,7 @@ export class Device {
     }
     if (this.revision === revision) this.lightingWorked(identifier);
     if (identifier === VOICE_KEY) this.voiceKeyFound = found;
+    this.listeningKeysFound = { ...this.listeningKeysFound, [identifier]: found };
     if (this.revision === revision) this.applied.set(identifier, signature);
     return this.revision === revision;
   }

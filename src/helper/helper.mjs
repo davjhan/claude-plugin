@@ -46,7 +46,16 @@ export async function runHelper(port, source) {
 
   const sessions = new Sessions();
   // The device is created below; lights only call render once something changes.
-  const lights = createLights(() => device.render(sessions.slots(), sessions.selectedId, listening.listening));
+  // A light write that failed (Input timing out, say) is tried again shortly, not only on the next change.
+  let retryTimer = null;
+  const lights = createLights(async () => {
+    await device.render(sessions.slots(), sessions.selectedId, listening.listening);
+    if (!device.lightingFailure || retryTimer || stopped) return;
+    retryTimer = setTimeout(() => {
+      retryTimer = null;
+      lights.refresh();
+    }, 3000);
+  });
   const listening = createListening({ onChange: () => lights.refresh() });
   const keys = createKeys({
     sessions,
@@ -83,6 +92,9 @@ export async function runHelper(port, source) {
     listening: listening.listening,
     listeningError: listening.error,
     microphoneKey: device.voiceKeyFound,
+    listeningKeys: device.listeningKeysFound,
+    activeLayer: device.activeLayer,
+    recentKeys: keys.recent,
     slots: sessions.status(),
   });
 
@@ -116,6 +128,7 @@ export async function runHelper(port, source) {
     stopped = true;
     maintenance.stop();
     listening.stop();
+    clearTimeout(retryTimer);
     lights.stop();
     server.close();
     await device.stop().catch(() => {});

@@ -13,6 +13,7 @@ const NEW_CHAT_KEY = "claude.new";
 const VOICE_KEY = "claude.voice";
 const APPROVE_KEY = "claude.approve";
 const MAX_QUEUED = 8;
+const RECENT_KEYS = 5;
 // Input reports a release and then a click for the same press; the click is ignored within this time.
 const CLICK_AFTER_RELEASE = 80;
 
@@ -30,6 +31,8 @@ export function createKeys({
   focus = focusSession, openNew = newSession, dictate = toggleDictation, approve = approveOrSend,
 }) {
   const down = new Set();
+  // The last few keys Input reported, with what each did, for status.
+  const recent = [];
   const releasedAt = new Map();
   const queue = [];
   let running = false;
@@ -98,11 +101,15 @@ export function createKeys({
     try {
       while (queue.length && !isStopped()) {
         const identifier = queue.shift();
+        let result;
         try {
-          report(await runKey(identifier));
+          result = await runKey(identifier);
         } catch (error) {
-          report(error.message);
+          result = error.message;
         }
+        report(result);
+        recent.push({ identifier, result, at: new Date().toISOString() });
+        if (recent.length > RECENT_KEYS) recent.shift();
       }
     } finally {
       running = false;
@@ -128,5 +135,11 @@ export function createKeys({
     releasedAt.clear();
   }
 
-  return { handle, reset };
+  return {
+    handle,
+    reset,
+    get recent() {
+      return recent.map((entry) => ({ ...entry }));
+    },
+  };
 }

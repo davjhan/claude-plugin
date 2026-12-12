@@ -103,6 +103,9 @@ test("InputKit pairing, per-key lighting, layer confirmation and reconnection", 
   missingVoiceKey = false;
   assert.equal(device.error, null);
   assert.equal(device.voiceKeyFound, false);
+  assert.deepEqual(device.listeningKeysFound, { "claude.voice": false, "claude.approve": true });
+  // Input numbers layers from one; the mock device reports layer 1 of the first profile.
+  assert.deepEqual(device.activeLayer, { profile: 1, layer: 1 });
   assert.equal(calls.filter(({ method }) => method === "setKeyLighting").length, 12);
   await device.render(slots, "session", false);
   assert.equal(calls.filter(({ method }) => method === "setKeyLighting").length, 12);

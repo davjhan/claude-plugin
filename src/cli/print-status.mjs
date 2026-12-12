@@ -34,6 +34,7 @@ export function printStatus(status) {
     if (id === status.selectedDevice) selected = " (selected)";
     console.log(`  ${id}  ${deviceType}${selected}`);
   }
+  if (status.activeLayer) console.log(`Active layer: ${status.activeLayer.layer} (profile ${status.activeLayer.profile})`);
   if (status.slots.some(Boolean)) {
     console.log("Agent Keys");
     status.slots.forEach((slot, index) => {
@@ -46,7 +47,13 @@ export function printStatus(status) {
   }
   if (status.listeningError) console.log(status.listeningError);
   if (status.microphoneKey === false) {
-    console.log("The active layer has no lit Microphone key. Add the Claude-Desktop layer again in /worklouder:setup, select it on the device, and remove the old copy in Input.");
+    console.log("No layer in this profile has the lit Microphone key. Add the Claude-Desktop layer again in /worklouder:setup, select it on the device, and remove the old copy in Input.");
+  } else if (status.listeningKeys?.["claude.approve"] === false) {
+    console.log("No layer in this profile has Approve / Send. Add the Claude-Desktop layer again in /worklouder:setup, select it on the device, and remove the old copy in Input.");
+  }
+  if (status.recentKeys?.length) {
+    console.log("Recent keys");
+    for (const { identifier, result, at } of status.recentKeys) console.log(`  ${at.slice(11, 19)}  ${identifier}  ${result}`);
   }
   if (status.lastAction) console.log(status.lastAction);
   if (status.error) console.log(status.error);
